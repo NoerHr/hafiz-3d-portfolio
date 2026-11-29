@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LangProvider";
 import { projects, type Project } from "@/content/projects";
+import GalleryCanvas from "@/components/gallery/GalleryCanvas";
 
 function CaseStudyModal({
   project,
@@ -120,6 +121,11 @@ export default function Works() {
         <p data-reveal className="mt-4 max-w-3xl text-base text-offwhite/85">
           {t.worksSub}
         </p>
+
+        {/* 3D curved gallery (Phase 2) — the 2D grid below stays as the
+            full fallback: same projects, same case-study modal, usable
+            without WebGL and on phones. */}
+        <GalleryCanvas onSelect={(p) => setOpenId(p.id)} />
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
