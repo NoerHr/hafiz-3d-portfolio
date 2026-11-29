@@ -1,0 +1,204 @@
+export type Project = {
+  id: string;
+  title: string;
+  tagline: string;
+  stack: string[];
+  /** "repo" | "live" — what the primary link points to */
+  linkKind: "repo" | "live";
+  linkLabel: string;
+  link: string;
+  /** Skill ids (see content/skills.ts) this project evidences */
+  skills: string[];
+  caseStudy: {
+    context: string;
+    problem: string;
+    process: string;
+    evidence: string;
+    results: string;
+  };
+};
+
+export const TBD = "Details to be added — Hafiz to confirm.";
+
+export const projects: Project[] = [
+  {
+    id: "wrm-board",
+    title: "WRM Board",
+    tagline:
+      "Warehouse & resource management for a garment manufacturer — live as an anonymized demo.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Prisma"],
+    linkKind: "repo",
+    linkLabel: "GitHub repo",
+    link: "https://github.com/NoerHr/wrm-board-demo",
+    skills: [
+      "typescript",
+      "react",
+      "nextjs",
+      "data-analysis",
+      "data-validation",
+      "qa",
+      "excel",
+      "inventory",
+      "warehouse",
+      "project-mgmt",
+      "git",
+      "github",
+      "frontend",
+    ],
+    caseStudy: {
+      context:
+        "A warehouse & resource management system built for a garment manufacturer — a real production app, published here as an anonymized demo running on dummy data.",
+      problem:
+        "Stock was tracked by hand across warehouses: no single ledger, no approval trail for purchase requests, and labels printed manually.",
+      process:
+        "I designed a ledger-based stock model with a purchase-request flow (DRAFT → APPROVED → ACC_FD → ORDER → DONE), Code 128 barcodes + QR labels, and 8-role access control. Built with Next.js + Prisma.",
+      evidence:
+        "Working demo on dummy data: ledger, PR flow, barcode/QR printing and role-based access all functional in the repo.",
+      results:
+        "The demo runs end to end on dummy data — the same code that ran in production. It taught me how ledger design keeps stock truthful under real operations.",
+    },
+  },
+  {
+    id: "task-management",
+    title: "Task Management / Design OS",
+    tagline:
+      "A task management web app — dashboard, kanban board, approval inbox, calendar, notifications.",
+    stack: ["React", "TypeScript", "Tailwind CSS"],
+    linkKind: "repo",
+    linkLabel: "GitHub repo",
+    link: "https://github.com/NoerHr/tmanagement-1",
+    skills: [
+      "typescript",
+      "react",
+      "frontend",
+      "project-mgmt",
+      "figma",
+      "git",
+      "github",
+    ],
+    caseStudy: {
+      context:
+        "A personal task-management app ('Design OS') that puts dashboard, kanban board, approval inbox, calendar and notifications in one place.",
+      problem: TBD,
+      process:
+        "Dashboard + kanban board + approval inbox + calendar + notifications, built in React + TypeScript + Tailwind CSS.",
+      evidence: "Working app in the repo; build verified.",
+      results: TBD,
+    },
+  },
+  {
+    id: "creatorkit-ai",
+    title: "CreatorKit AI",
+    tagline: "AI toolkit for UGC creators — React + Vite, Gemini BYOK.",
+    stack: ["React", "Vite", "Gemini (BYOK)"],
+    linkKind: "repo",
+    linkLabel: "GitHub repo",
+    link: "https://github.com/NoerHr/UGC-affliate",
+    skills: ["react", "javascript", "typescript", "frontend", "git", "github"],
+    caseStudy: {
+      context:
+        "An AI tool for UGC creators that drafts and assembles creator content with Google's Gemini API — bring your own key.",
+      problem:
+        "Creators spend hours drafting and re-drafting UGC scripts and briefs by hand.",
+      process:
+        "React + Vite front end wired to Gemini. The user's own API key powers generation, so no server and no key of mine is ever exposed.",
+      evidence:
+        "Repo builds clean; needs a Gemini API key at runtime (BYOK).",
+      results: TBD,
+    },
+  },
+  {
+    id: "ai-comment-filter",
+    title: "AI Comment Filter",
+    tagline:
+      "Indonesian comment filter — sentiment × toxicity + sarcasm & slang detection. F1 0.879.",
+    stack: ["Python", "FastAPI", "Streamlit"],
+    linkKind: "repo",
+    linkLabel: "GitHub repo",
+    link: "https://github.com/NoerHr/uas-ai-penyaring-komentar",
+    skills: ["data-analysis", "data-validation", "qa", "data-annotation"],
+    caseStudy: {
+      context:
+        "A comment filter for Indonesian social media that scores sentiment and toxicity — including sarcasm and slang — built as a university AI final project (UAS).",
+      problem:
+        "Indonesian comments are full of slang and sarcasm that break off-the-shelf sentiment tools.",
+      process:
+        "Trained and evaluated a classifier on Indonesian comment data, then served it behind a FastAPI /predict endpoint with a Streamlit demo UI.",
+      evidence:
+        "F1 score 0.879 on the test set; the /predict endpoint was verified live; Streamlit demo in the repo.",
+      results:
+        "A working filter that handles the hard cases — sarcasm and slang — not just clean textbook sentences.",
+    },
+  },
+  {
+    id: "lost-found",
+    title: "Campus Lost & Found",
+    tagline: "Campus Lost & Found Management System — SDLC class project.",
+    stack: ["React", "Vite"],
+    linkKind: "repo",
+    linkLabel: "GitHub repo",
+    link: "https://github.com/NoerHr/Lost-Found_SDLC",
+    skills: [
+      "react",
+      "javascript",
+      "project-mgmt",
+      "team-leadership",
+      "frontend",
+      "git",
+      "github",
+    ],
+    caseStudy: {
+      context:
+        "A lost-and-found management system for campus, built as an SDLC class project with a full team following the software development life cycle.",
+      problem:
+        "Lost items on campus had no central place to be reported, matched and claimed.",
+      process:
+        "Followed SDLC end to end — requirements, design, build, testing — as a team; I contributed across the React front end.",
+      evidence: "Working system in the repo; SDLC documentation included.",
+      results: TBD,
+    },
+  },
+  {
+    id: "scorenest",
+    title: "ScoreNest",
+    tagline:
+      "Sports-prediction Webflow template — navy/amber design system, 12-page HTML staging.",
+    stack: ["Webflow", "HTML", "CSS"],
+    linkKind: "live",
+    linkLabel: "Live staging",
+    link: "https://noerhr.github.io/scorenest-staging/",
+    skills: ["figma", "frontend", "javascript", "git", "github"],
+    caseStudy: {
+      context:
+        "A sports-prediction Webflow template (ScoreNest) with a navy/amber design system — built as a portfolio piece and a sellable HTML template.",
+      problem: TBD,
+      process:
+        "Designed the full 12-page system in Webflow (Sora + Inter, navy #0F2440 / amber #F59E0B), then shipped a no-budget HTML/CSS staging version on GitHub Pages.",
+      evidence:
+        "Full 12-page staging live; creator verification completed on Webflow.",
+      results: TBD,
+    },
+  },
+  {
+    id: "workspace-app-shell",
+    title: "Workspace App Shell",
+    tagline:
+      "De-branded demo of a TWM internal workspace app — same code, no company branding.",
+    stack: ["React", "TypeScript"],
+    linkKind: "live",
+    linkLabel: "Live demo",
+    link: "https://noerhr.github.io/workspace-app-shell-demo/",
+    skills: ["react", "typescript", "frontend", "git", "github"],
+    caseStudy: {
+      context:
+        "A de-branded public demo of an internal workspace app I built at TWM — company branding removed so the work can be shown without sharing private company material.",
+      problem:
+        "Internal work can't be shown publicly with company branding and data attached.",
+      process:
+        "Stripped all company branding (21 files) and internal references, keeping the real app shell and interactions intact.",
+      evidence:
+        "Live demo on GitHub Pages; zero company brand strings remain.",
+      results: TBD,
+    },
+  },
+];
