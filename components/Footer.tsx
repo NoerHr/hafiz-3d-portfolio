@@ -21,7 +21,7 @@ export default function Footer() {
             href="mailto:rzhafiz.n@gmail.com"
             className="flex min-h-14 flex-col justify-center rounded-2xl border border-white/10 bg-navy-card px-5 py-4 transition-colors hover:border-amber/60"
           >
-            <span className="text-xs font-bold tracking-widest text-amber">
+            <span className="text-xs font-bold tracking-widest text-amber-text">
               EMAIL
             </span>
             <span className="mt-1 break-all text-base font-semibold text-offwhite">
@@ -34,7 +34,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             className="flex min-h-14 flex-col justify-center rounded-2xl border border-white/10 bg-navy-card px-5 py-4 transition-colors hover:border-amber/60"
           >
-            <span className="text-xs font-bold tracking-widest text-amber">
+            <span className="text-xs font-bold tracking-widest text-amber-text">
               GITHUB
             </span>
             <span className="mt-1 text-base font-semibold text-offwhite">
@@ -47,7 +47,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             className="flex min-h-14 flex-col justify-center rounded-2xl border border-white/10 bg-navy-card px-5 py-4 transition-colors hover:border-amber/60"
           >
-            <span className="text-xs font-bold tracking-widest text-amber">
+            <span className="text-xs font-bold tracking-widest text-amber-text">
               LINKEDIN
             </span>
             <span className="mt-1 text-base font-semibold text-offwhite">

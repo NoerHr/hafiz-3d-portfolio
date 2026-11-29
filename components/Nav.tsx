@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/components/LangProvider";
+import { useTheme } from "@/components/ThemeProvider";
+import {
+  blip,
+  ensureAudio,
+  isMuted,
+  setMuted,
+} from "@/components/game/gameAudio";
 import { scrollToSection } from "@/lib/scroll";
 
 const LINKS = [
@@ -14,8 +21,27 @@ const LINKS = [
 
 export default function Nav() {
   const { lang, t, setLang } = useLang();
+  const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+
+  // Sound: shared mute state with the game (gameAudio.ts, same
+  // localStorage key "hafiz-3d-portfolio:game-muted"). Starts muted
+  // (SPEC.md §9: default off on mobile). Synced in an effect so the
+  // server render never mismatches the stored value on hydration.
+  const [soundOn, setSoundOnState] = useState(false);
+  useEffect(() => {
+    setSoundOnState(!isMuted());
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOnState(next);
+    setMuted(!next); // also stops the game engine hum when muting
+    if (next) {
+      ensureAudio(); // user gesture — unlocks the AudioContext
+      blip(); // soft confirmation blip (SPEC.md §9)
+    }
+  };
 
   const go = (id: string) => {
     setOpen(false);
@@ -34,7 +60,7 @@ export default function Nav() {
           className="flex min-h-11 items-center gap-2"
           aria-label="Hafiz Nur Rizki — back to top"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-red font-display text-lg text-offwhite">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-red font-display text-lg text-on-brand">
             H.
           </span>
           <span className="font-display text-sm tracking-wide text-offwhite">
@@ -58,13 +84,23 @@ export default function Nav() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setSoundOn((v) => !v)}
+            onClick={toggleSound}
             aria-pressed={soundOn}
             aria-label={`${t.soundLabel} (${soundOn ? "on" : t.soundOffNote})`}
             title={`${t.soundLabel} — ${t.soundOffNote}`}
             className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-2 text-sm text-offwhite/85 transition-colors hover:bg-white/10"
           >
             {soundOn ? "🔊" : "🔇"}
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-pressed={theme === "light"}
+            aria-label={`${t.themeLabel}: ${theme === "dark" ? t.themeDark : t.themeLight}`}
+            title={`${t.themeLabel} — ${theme === "dark" ? t.themeLight : t.themeDark}`}
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-2 text-sm text-offwhite/85 transition-colors hover:bg-white/10"
+          >
+            {theme === "dark" ? "☀️" : "🌙"}
           </button>
           <button
             type="button"

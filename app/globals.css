@@ -7,9 +7,15 @@
   --color-navy-deep: #0a1829;
   --color-navy-card: #12294a;
   --color-amber: #f59e0b;
+  --color-amber-text: #f59e0b;
   --color-offwhite: #f9f7f2;
   --color-muted: #9fb0c3;
   --color-ink: #101828;
+  /* Text that sits ON a saturated colour and must stay put in both themes:
+     on-accent = dark text on amber buttons/badges, on-brand = light text
+     on brand-red. (Plain text-offwhite switches with the theme instead.) */
+  --color-on-accent: #0a1829;
+  --color-on-brand: #f9f7f2;
 
   --font-display: "Arial Black", "Archivo Black", "Helvetica Neue",
     Arial, sans-serif;
@@ -24,6 +30,53 @@ body {
   background: var(--color-navy-deep);
   color: var(--color-offwhite);
   overflow-x: hidden;
+  /* Theme switch fade (instant under prefers-reduced-motion, see below). */
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* ---- Day/night theme (SPEC.md §9) --------------------------------------
+   <body> carries .theme-scope, so the light overrides below re-point the
+   brand tokens for all page chrome, cards and text. The 3D scenes are
+   dark by design: anything inside .dark-scene (hero, gallery canvas,
+   game + HUD) gets the dark tokens back, in both themes. */
+.theme-scope {
+  --skill-line: rgb(249 247 242 / 0.14);
+  --skill-spoke: rgb(249 247 242 / 0.1);
+  --skill-label: #f9f7f2;
+  --skill-node: #0f2440;
+  --skill-active: #f59e0b;
+}
+
+[data-theme="light"] .theme-scope {
+  --color-navy-deep: #f9f7f2;
+  --color-navy: #ece9e0;
+  --color-navy-card: #ffffff;
+  --color-offwhite: #0f2440;
+  --color-muted: #5b6675;
+  /* Amber text darkens for contrast on white (#f59e0b on white is ~2:1);
+     amber BACKGROUNDS keep #f59e0b so buttons keep navy text. */
+  --color-amber-text: #b45309;
+  /* Translucent white overlays/borders become dark tints on light bg. */
+  --color-white: #0f2440;
+  --skill-line: rgb(15 36 64 / 0.16);
+  --skill-spoke: rgb(15 36 64 / 0.1);
+  --skill-label: #0f2440;
+  --skill-node: #ffffff;
+  --skill-active: #b45309;
+}
+
+/* Dark-scene restore — must come AFTER the light rule (same specificity,
+   later wins). Restores every token the light theme re-points. */
+.theme-scope .dark-scene {
+  --color-navy-deep: #0a1829;
+  --color-navy: #0f2440;
+  --color-navy-card: #12294a;
+  --color-offwhite: #f9f7f2;
+  --color-muted: #9fb0c3;
+  --color-amber-text: #f59e0b;
+  --color-white: #ffffff;
 }
 
 ::selection {
@@ -76,5 +129,9 @@ body {
   .web-line,
   .floaty {
     animation: none;
+  }
+  /* The theme switch is instant, not a fade (SPEC.md §12). */
+  body {
+    transition: none;
   }
 }

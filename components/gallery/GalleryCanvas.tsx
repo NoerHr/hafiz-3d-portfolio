@@ -132,7 +132,7 @@ export default function GalleryCanvas({
         onPointerCancel={endDrag}
         onPointerLeave={endDrag}
         onKeyDown={onKeyDown}
-        className="relative h-[420px] touch-pan-y select-none overflow-hidden rounded-3xl border border-white/10 bg-navy-deep/60 sm:h-[480px]"
+        className="dark-scene relative h-[420px] touch-pan-y select-none overflow-hidden rounded-3xl border border-white/10 bg-navy-deep/60 sm:h-[480px]"
         style={{ cursor: shared.current.dragging ? "grabbing" : hovered >= 0 ? "pointer" : "grab" }}
       >
         {noWebgl ? (

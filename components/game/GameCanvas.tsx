@@ -306,7 +306,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
   return (
     <div
       ref={wrapRef}
-      className="relative h-[520px] overflow-hidden rounded-3xl border border-white/10 bg-navy-deep sm:h-[560px]"
+      className="dark-scene relative h-[520px] overflow-hidden rounded-3xl border border-white/10 bg-navy-deep sm:h-[560px]"
       role="region"
       aria-label={t.playgroundHeading}
     >
@@ -316,7 +316,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           <button
             type="button"
             onClick={onExit}
-            className="flex min-h-12 items-center rounded-full bg-amber px-6 text-base font-bold text-navy-deep"
+            className="flex min-h-12 items-center rounded-full bg-amber px-6 text-base font-bold text-on-accent"
           >
             {t.gameExit}
           </button>
@@ -349,12 +349,12 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               ⏱ {formatTime(hudView.time)}
             </span>
             {hudView.best !== null && (
-              <span className="rounded-full bg-navy-deep/80 px-3 py-2 text-sm font-bold text-amber">
+              <span className="rounded-full bg-navy-deep/80 px-3 py-2 text-sm font-bold text-amber-text">
                 ★ {formatTime(hudView.best)}
               </span>
             )}
             {hudView.boosting && (
-              <span className="rounded-full bg-brand-red px-3 py-2 text-sm font-bold text-offwhite">
+              <span className="rounded-full bg-brand-red px-3 py-2 text-sm font-bold text-on-brand">
                 BOOST!
               </span>
             )}
@@ -402,7 +402,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           {toast && (
             <p
               key={toast.id}
-              className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber px-4 py-2 text-sm font-bold text-navy-deep"
+              className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber px-4 py-2 text-sm font-bold text-on-accent"
             >
               {toast.msg}
             </p>
@@ -432,7 +432,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               onPointerCancel={joyEnd}
             >
               <div
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-amber text-xl font-bold text-navy-deep"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-amber text-xl font-bold text-on-accent"
                 style={{
                   transform: `translate(${joy.x}px, ${joy.y}px)`,
                 }}
@@ -462,7 +462,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               }}
               className={`flex min-h-14 min-w-14 items-center justify-center rounded-full border-2 text-base font-bold active:bg-white/20 ${
                 hudView.boostReady
-                  ? "border-amber bg-amber text-navy-deep"
+                  ? "border-amber bg-amber text-on-accent"
                   : "border-white/25 bg-navy-deep/80 text-offwhite/50"
               }`}
             >
@@ -501,7 +501,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
                       ensureAudio();
                       goToChat();
                     }}
-                    className="flex min-h-12 items-center justify-center rounded-full bg-amber px-6 text-base font-bold text-navy-deep"
+                    className="flex min-h-12 items-center justify-center rounded-full bg-amber px-6 text-base font-bold text-on-accent"
                   >
                     {t.gameGateChat}
                   </button>

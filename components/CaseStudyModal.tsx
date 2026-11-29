@@ -87,7 +87,7 @@ export default function CaseStudyModal({
           href={project.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex min-h-12 items-center rounded-full bg-amber px-5 text-base font-bold text-navy-deep"
+          className="mt-5 inline-flex min-h-12 items-center rounded-full bg-amber px-5 text-base font-bold text-on-accent"
         >
           {project.linkLabel} ↗
         </a>
@@ -95,7 +95,7 @@ export default function CaseStudyModal({
         <div className="mt-6 space-y-5">
           {sections.map((s) => (
             <div key={s.label}>
-              <h4 className="text-sm font-bold tracking-widest text-amber">
+              <h4 className="text-sm font-bold tracking-widest text-amber-text">
                 {s.label}
               </h4>
               <p className="mt-1 text-base leading-relaxed text-offwhite/85">

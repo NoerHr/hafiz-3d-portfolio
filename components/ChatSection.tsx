@@ -14,7 +14,7 @@ export default function ChatSection() {
           <span className="text-brand-red">/</span> {t.chatHeading}
         </h2>
         <div data-reveal className="mt-6 max-w-3xl rounded-3xl border border-white/10 bg-navy-card p-6">
-          <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold tracking-widest text-navy-deep">
+          <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold tracking-widest text-on-accent">
             {t.chatBadge}
           </span>
           <p className="mt-4 text-base leading-relaxed text-offwhite/85">

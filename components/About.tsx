@@ -81,7 +81,7 @@ function SkillWeb() {
             cy={CY}
             r={r}
             fill="none"
-            stroke="rgba(249,247,242,0.14)"
+            stroke="var(--skill-line)"
             strokeWidth="1"
           />
         ))}
@@ -97,7 +97,7 @@ function SkillWeb() {
                   y1={CY}
                   x2={p.x}
                   y2={p.y}
-                  stroke="rgba(249,247,242,0.10)"
+                  stroke="var(--skill-spoke)"
                   strokeWidth="1"
                 />
                 <line
@@ -105,7 +105,7 @@ function SkillWeb() {
                   y1={p.y}
                   x2={next.x}
                   y2={next.y}
-                  stroke="rgba(249,247,242,0.10)"
+                  stroke="var(--skill-spoke)"
                   strokeWidth="1"
                 />
               </g>
@@ -150,8 +150,8 @@ function SkillWeb() {
                   cx={p.x}
                   cy={p.y}
                   r={active ? 20 : 15}
-                  fill={active ? "#f59e0b" : "#0f2440"}
-                  stroke={active ? "#f9f7f2" : "#f59e0b"}
+                  fill={active ? "var(--skill-active)" : "var(--skill-node)"}
+                  stroke={active ? "var(--skill-label)" : "var(--skill-active)"}
                   strokeWidth="2"
                 />
                 <text
@@ -160,7 +160,7 @@ function SkillWeb() {
                   textAnchor={labelOutside ? "start" : "end"}
                   fontSize="12"
                   fontWeight={active ? "bold" : "normal"}
-                  fill={active ? "#f59e0b" : "#f9f7f2"}
+                  fill={active ? "var(--skill-active)" : "var(--skill-label)"}
                 >
                   {SHORT[id] ?? id}
                 </text>
@@ -172,7 +172,7 @@ function SkillWeb() {
 
       {/* Selected-skill evidence panel */}
       <div className="mx-auto mt-2 max-w-2xl rounded-2xl border border-white/10 bg-navy-card p-5">
-        <h3 className="font-display text-lg text-amber">{skill.name}</h3>
+        <h3 className="font-display text-lg text-amber-text">{skill.name}</h3>
         {skill.note && <p className="mt-1 text-sm text-muted">{skill.note}</p>}
         {linked.length > 0 && (
           <>
@@ -186,7 +186,7 @@ function SkillWeb() {
                     href={p.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-full border border-amber/60 px-3 text-sm font-medium text-amber transition-colors hover:bg-amber hover:text-navy-deep"
+                    className="inline-flex min-h-11 items-center rounded-full border border-amber/60 px-3 text-sm font-medium text-amber-text transition-colors hover:bg-amber hover:text-on-accent"
                   >
                     {p.title} ↗
                   </a>
@@ -255,7 +255,7 @@ function Stats() {
           role="listitem"
           className="rounded-2xl border border-white/10 bg-navy-card p-5 text-center"
         >
-          <p className="font-display text-4xl text-amber">
+          <p className="font-display text-4xl text-amber-text">
             {counts[i]}
             {s.suffix}
           </p>
@@ -288,7 +288,7 @@ export default function About() {
           <a
             href="/hafiz-nur-rizki-cv.docx"
             download
-            className="flex min-h-12 items-center rounded-full bg-brand-red px-6 text-base font-bold text-offwhite transition-transform hover:scale-[1.03]"
+            className="flex min-h-12 items-center rounded-full bg-brand-red px-6 text-base font-bold text-on-brand transition-transform hover:scale-[1.03]"
           >
             {t.cvDownload}
           </a>
@@ -336,7 +336,7 @@ export default function About() {
                 aria-hidden
                 className="absolute -left-[31px] top-1 h-4 w-4 rounded-full border-2 border-amber bg-navy-deep"
               />
-              <p className="text-xs font-bold tracking-widest text-amber">
+              <p className="text-xs font-bold tracking-widest text-amber-text">
                 {point.dates}
               </p>
               <p className="mt-1 text-base font-bold text-offwhite">

@@ -61,11 +61,11 @@ export default function Works() {
                   href={p.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-full border border-amber/60 px-3 text-sm font-semibold text-amber hover:bg-amber hover:text-navy-deep"
+                  className="inline-flex min-h-11 items-center rounded-full border border-amber/60 px-3 text-sm font-semibold text-amber-text hover:bg-amber hover:text-on-accent"
                 >
                   {p.linkLabel} ↗
                 </a>
-                <span className="text-sm font-semibold text-amber">
+                <span className="text-sm font-semibold text-amber-text">
                   {t.worksCaseStudy} →
                 </span>
               </div>

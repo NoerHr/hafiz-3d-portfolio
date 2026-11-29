@@ -9,7 +9,10 @@ const en = {
   navMenu: "Menu",
   navCloseMenu: "Close menu",
   soundLabel: "Sound",
-  soundOffNote: "off · Phase 4",
+  soundOffNote: "off",
+  themeLabel: "Theme",
+  themeDark: "Dark",
+  themeLight: "Light",
   langLabel: "Language",
   heroKicker: "Hafiz Nur Rizki — Computer Science · Bekasi, Indonesia",
   heroRole:
@@ -105,7 +108,10 @@ const id: Dict = {
   navMenu: "Menu",
   navCloseMenu: "Tutup menu",
   soundLabel: "Suara",
-  soundOffNote: "mati · Fase 4",
+  soundOffNote: "mati",
+  themeLabel: "Tema",
+  themeDark: "Gelap",
+  themeLight: "Terang",
   langLabel: "Bahasa",
   heroKicker: "Hafiz Nur Rizki — Ilmu Komputer · Bekasi, Indonesia",
   heroRole:

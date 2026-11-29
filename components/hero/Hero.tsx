@@ -21,7 +21,7 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#c8102e_0%,#8f0b21_38%,#0f2440_72%,#0a1829_100%)] px-4 pb-16 pt-24"
+      className="dark-scene relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#c8102e_0%,#8f0b21_38%,#0f2440_72%,#0a1829_100%)] px-4 pb-16 pt-24"
     >
       {/* Giant poster type behind the avatar */}
       <span
@@ -49,12 +49,12 @@ export default function Hero() {
 
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="font-display text-2xl leading-tight text-offwhite sm:text-4xl">
-            HAFIZ <span className="text-amber">NUR RIZKI</span>
+            HAFIZ <span className="text-amber-text">NUR RIZKI</span>
           </h1>
           <p className="max-w-xl text-base text-offwhite/85 sm:text-lg">
             {t.heroRole}
           </p>
-          <p className="text-base font-semibold text-amber sm:text-lg">
+          <p className="text-base font-semibold text-amber-text sm:text-lg">
             {t.heroTagline}
           </p>
           <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-offwhite/80">
@@ -66,7 +66,7 @@ export default function Hero() {
           <button
             type="button"
             onClick={() => scrollToSection("works")}
-            className="flex min-h-12 items-center justify-center rounded-full bg-amber px-6 text-base font-bold text-navy-deep transition-transform hover:scale-[1.03] focus-visible:scale-[1.03]"
+            className="flex min-h-12 items-center justify-center rounded-full bg-amber px-6 text-base font-bold text-on-accent transition-transform hover:scale-[1.03] focus-visible:scale-[1.03]"
           >
             {t.heroCtaWork}
           </button>

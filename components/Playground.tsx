@@ -61,7 +61,7 @@ export default function Playground() {
             data-reveal
             className="mt-6 max-w-3xl rounded-3xl border border-white/10 bg-navy-card p-6"
           >
-            <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold tracking-widest text-navy-deep">
+            <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold tracking-widest text-on-accent">
               {t.playgroundBadge}
             </span>
             <p className="mt-4 text-base leading-relaxed text-offwhite/85">
@@ -70,11 +70,11 @@ export default function Playground() {
             <button
               type="button"
               onClick={play}
-              className="mt-6 flex min-h-12 items-center rounded-full bg-amber px-6 text-base font-bold text-navy-deep transition-transform hover:scale-[1.03]"
+              className="mt-6 flex min-h-12 items-center rounded-full bg-amber px-6 text-base font-bold text-on-accent transition-transform hover:scale-[1.03]"
             >
               ▶ {t.playgroundPlay}
             </button>
-            <h3 className="mt-8 text-sm font-bold tracking-widest text-amber">
+            <h3 className="mt-8 text-sm font-bold tracking-widest text-amber-text">
               {t.playgroundControls}
             </h3>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
