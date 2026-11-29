@@ -71,7 +71,7 @@ const en = {
   loaderText: "spinning the web…",
 } as const;
 
-const id: typeof en = {
+const id: Dict = {
   navAbout: "Tentang",
   navWorks: "Karya",
   navPlayground: "Playground",
@@ -142,5 +142,6 @@ const id: typeof en = {
   loaderText: "merajut jaring…",
 };
 
-export const dict = { en, id } as const;
-export type Dict = typeof en;
+export type Dict = { [K in keyof typeof en]: string };
+
+export const dict: Record<Lang, Dict> = { en, id };

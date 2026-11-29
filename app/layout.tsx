@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#0f2440",
+};
 
 export const metadata: Metadata = {
   title: "Hafiz Nur Rizki — Developer · Data · Builder",
@@ -11,7 +15,6 @@ export const metadata: Metadata = {
       "Computer Science student, software engineer, data & supply-chain builder. Projects, proof, and a 3D spider-hero alter ego.",
     type: "website",
   },
-  themeColor: "#0f2440",
 };
 
 export default function RootLayout({
