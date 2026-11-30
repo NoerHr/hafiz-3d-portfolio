@@ -29,11 +29,12 @@ npm start        # serve the production build
 
 ## Still placeholder (next phases)
 
-- `public/avatar.glb` — **not in the repo.** Ready Player Me is blocked on this VM's egress; Avaturn is the fallback, or Hafiz generates it in his own Chrome. Dropping `avatar.glb` into `public/` just works — no code change.
-- Mask shader (hover-disc reveal, `onBeforeCompile`) — Phase 2, with the 3D curved gallery.
+- `public/avatar.glb` — **not in the repo.** Ready Player Me is blocked on this VM's egress; Avaturn retry in progress (cloud Env 2, needs Hafiz's Google sign-in). Dropping `avatar.glb` into `public/` just works — no code change.
+- Mask shader (hover-disc reveal, `onBeforeCompile`) — waits for the GLB.
+- 3D curved gallery — **done** (Phase 2, commit `9364129`).
 - Chat (Supabase) — Phase 4. See `lib/supabase.ts` (stub, no keys).
 
 ## Notes
 
-- No secrets or API keys in this repo. Git is local only — **not pushed** (no GitHub repo created yet).
+- No secrets or API keys in this repo. Live on GitHub: https://github.com/NoerHr/hafiz-3d-portfolio (public, branch `master`).
 - `face-standin.webp` is candidate 2 (Hafiz's pick, 29 Nov). CV is `public/hafiz-nur-rizki-cv.docx`.
