@@ -23,11 +23,13 @@ const en = {
   heroCtaGame: "Play the game",
   heroCtaChat: "Say hi",
   heroStandinHint:
-    "Tap the portrait to reveal Arachnid Hafiz — full 3D mask reveal lands in Phase 2.",
+    "Hover to peek the spider-hero mask, tap the portrait to transform — the same reveal as the 3D avatar.",
+  heroMaskHint:
+    "Hover the face to peek the mask, tap to transform into Arachnid Hafiz.",
   heroStandinAlt: "Portrait of Hafiz Nur Rizki",
   heroModeFace: "HAFIZ",
   heroModeHero: "ARACHNID HAFIZ",
-  heroGlbNote: "3D avatar loads here once avatar.glb is added to public/.",
+  heroGlbNote: "The 3D avatar couldn't load, so here's the photo version — same hover & tap reveal.",
   aboutHeading: "About",
   aboutIntro:
     "I'm Hafiz Nur Rizki, a Computer Science student at Cakrawala University with two years of hands-on experience across software engineering, data operations, and IT project management. At TWM I shipped two internal products as a software engineer and designed interfaces as a UI/UX designer. At Dibimbing I worked as a Field Education Consultant, and on campus I facilitated 100+ class sessions and led the student government's internal division. I specialise in Data Analysis & Validation, IT Project Management, and Software Engineering — the combination that turns a messy real-world process into a working system, then proves it works with data. My stack is TypeScript, React, and Next.js. Right now I'm looking for internship opportunities where I can keep building real products and learning from teams that ship.",
@@ -122,11 +124,13 @@ const id: Dict = {
   heroCtaGame: "Main gamenya",
   heroCtaChat: "Sapa aku",
   heroStandinHint:
-    "Ketuk potret untuk melihat Arachnid Hafiz — reveal topeng 3D penuh hadir di Fase 2.",
+    "Arahkan kursor untuk mengintip topeng, ketuk potret untuk berubah — reveal yang sama dengan avatar 3D.",
+  heroMaskHint:
+    "Arahkan kursor ke wajah untuk mengintip topeng, ketuk untuk berubah jadi Arachnid Hafiz.",
   heroStandinAlt: "Potret Hafiz Nur Rizki",
   heroModeFace: "HAFIZ",
   heroModeHero: "ARACHNID HAFIZ",
-  heroGlbNote: "Avatar 3D muncul di sini setelah avatar.glb ditambahkan ke public/.",
+  heroGlbNote: "Avatar 3D gagal dimuat, jadi ini versi foto — reveal hover & tap-nya sama.",
   aboutHeading: "Tentang",
   aboutIntro:
     "Nama saya Hafiz Nur Rizki, mahasiswa Ilmu Komputer di Cakrawala University dengan dua tahun pengalaman langsung di software engineering, data operations, dan IT project management. Di TWM saya merilis dua produk internal sebagai software engineer dan merancang antarmuka sebagai UI/UX designer. Di Dibimbing saya bekerja sebagai Field Education Consultant, dan di kampus saya memfasilitasi 100+ sesi kelas serta memimpin divisi internal student government. Saya berspesialisasi di Data Analysis & Validation, IT Project Management, dan Software Engineering — kombinasi yang mengubah proses nyata yang berantakan menjadi sistem yang bekerja, lalu membuktikannya dengan data. Stack saya TypeScript, React, dan Next.js. Saat ini saya mencari kesempatan magang untuk terus membangun produk nyata dan belajar dari tim yang terbiasa shipping.",

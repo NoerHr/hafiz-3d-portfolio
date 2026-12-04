@@ -1,48 +1,217 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLang } from "@/components/LangProvider";
 
 /**
- * Phase 1 stand-in for the 3D avatar (no avatar.glb yet).
- * Photo of Hafiz (candidate 2, face crop, bg removed — WebP, 140 KB).
- * Tap toggles a lightweight "hero mode" preview of the Arachnid Hafiz
- * alter ego; the full shader mask reveal lands in Phase 2 (SPEC.md §4.2).
+ * 2D fallback hero (SPEC.md §4.3): no WebGL / weak phone / GLB failed.
+ * Same interaction as the 3D shader, on the photo:
+ *   - hover: a soft disc (Codrops-lens style) reveals the OPPOSITE state
+ *     at the cursor, lerped ~0.15s, fading out on leave;
+ *   - tap: full crossfade 0.6s between face and mask;
+ *   - drag (touch): moves the disc; keyboard: arrows move it, Esc resets.
+ * Layers: face photo + painted mask photo (`/mask-standin.webp`, painted
+ * from the same source so the two align pixel-perfect).
  */
 export default function HeroStandin() {
   const { t } = useLang();
   const [heroMode, setHeroMode] = useState(false);
+  const [discOn, setDiscOn] = useState(false);
+  const [reduced] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
-  const toggle = () => setHeroMode((v) => !v);
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const discRef = useRef<HTMLDivElement>(null);
+  const target = useRef({ x: 0, y: 0 });
+  const cur = useRef({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
+  const downAt = useRef<{ x: number; y: number; t: number } | null>(null);
+  const dragged = useRef(false);
+  const keyFadeTimer = useRef<number | null>(null);
+
+  const applyDisc = useCallback(() => {
+    const el = discRef.current;
+    const box = boxRef.current;
+    if (!el || !box) return;
+    const r = box.clientWidth * 0.15;
+    const { x, y } = cur.current;
+    const g = `radial-gradient(circle ${r}px at ${x}px ${y}px, black 55%, transparent 100%)`;
+    el.style.maskImage = g;
+    el.style.webkitMaskImage = g;
+  }, []);
+
+  const loop = useCallback(() => {
+    rafRef.current = null;
+    const dx = target.current.x - cur.current.x;
+    const dy = target.current.y - cur.current.y;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+      cur.current.x = target.current.x;
+      cur.current.y = target.current.y;
+      applyDisc();
+      return;
+    }
+    // ~0.15s lerp at 60fps
+    cur.current.x += dx * 0.32;
+    cur.current.y += dy * 0.32;
+    applyDisc();
+    rafRef.current = requestAnimationFrame(loop);
+  }, [applyDisc]);
+
+  const kickLoop = useCallback(() => {
+    if (rafRef.current === null) rafRef.current = requestAnimationFrame(loop);
+  }, [loop]);
+
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (keyFadeTimer.current) window.clearTimeout(keyFadeTimer.current);
+    },
+    [],
+  );
+
+  const toggle = useCallback(() => setHeroMode((v) => !v), []);
+
+  const setDiscFromEvent = (e: React.PointerEvent) => {
+    const box = boxRef.current;
+    if (!box) return;
+    const rect = box.getBoundingClientRect();
+    target.current = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
+    if (cur.current.x === 0 && cur.current.y === 0) {
+      cur.current = { ...target.current };
+    }
+    setDiscOn(true);
+    kickLoop();
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    downAt.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    dragged.current = false;
+    setDiscFromEvent(e);
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (downAt.current) {
+      if (
+        Math.hypot(e.clientX - downAt.current.x, e.clientY - downAt.current.y) >
+        8
+      ) {
+        dragged.current = true;
+      }
+    }
+    setDiscFromEvent(e);
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    // Tap vs drag is decided here; the actual toggle happens in onClick
+    // (single path for mouse, touch and keyboard Enter/Space).
+    const d = downAt.current;
+    downAt.current = null;
+    if (!d || dragged.current) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) {
+      dragged.current = true;
+    }
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const box = boxRef.current;
+    if (!box) return;
+    const step = box.clientWidth * 0.06;
+    let moved = false;
+    if (e.key === "ArrowLeft") {
+      target.current.x = Math.max(0, target.current.x - step);
+      moved = true;
+    } else if (e.key === "ArrowRight") {
+      target.current.x = Math.min(box.clientWidth, target.current.x + step);
+      moved = true;
+    } else if (e.key === "ArrowUp") {
+      target.current.y = Math.max(0, target.current.y - step);
+      moved = true;
+    } else if (e.key === "ArrowDown") {
+      target.current.y = Math.min(box.clientHeight, target.current.y + step);
+      moved = true;
+    } else if (e.key === "Escape") {
+      setHeroMode(false);
+      setDiscOn(false);
+      return;
+    }
+    if (moved) {
+      e.preventDefault();
+      if (cur.current.x === 0 && cur.current.y === 0) {
+        cur.current = { ...target.current };
+      }
+      setDiscOn(true);
+      kickLoop();
+      if (keyFadeTimer.current) window.clearTimeout(keyFadeTimer.current);
+      keyFadeTimer.current = window.setTimeout(() => setDiscOn(false), 1200);
+    }
+  };
+
+  const fade = reduced ? "duration-0" : "duration-500";
 
   return (
     <div className="flex flex-col items-center">
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => {
+          if (!dragged.current) toggle();
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={() => setDiscOn(false)}
+        onKeyDown={onKeyDown}
         aria-pressed={heroMode}
-        aria-label={t.heroStandinHint}
-        className="group relative block min-h-11 cursor-pointer"
+        aria-label={t.heroMaskHint}
+        className="group relative block min-h-11 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber"
       >
-        <span className="floaty relative block h-[300px] w-[260px] sm:h-[380px] sm:w-[330px]">
+        <span
+          ref={boxRef}
+          className="floaty relative block h-[300px] w-[260px] touch-pan-y sm:h-[380px] sm:w-[330px]"
+        >
+          {/* Crossfading layers: face <-> mask (tap = full transform) */}
           <Image
             src="/face-standin.webp"
             alt={t.heroStandinAlt}
             width={974}
             height={1024}
             priority
-            className={`h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.45)] transition-all duration-500 ${
-              heroMode ? "hue-rotate-[-35deg] saturate-[1.6]" : ""
+            className={`absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.45)] transition-opacity ${fade} ${
+              heroMode ? "opacity-0" : "opacity-100"
             }`}
           />
-          {/* Hero-mode tint: red web glow over the portrait */}
-          <span
+          <Image
+            src="/mask-standin.webp"
+            alt=""
             aria-hidden
-            className={`pointer-events-none absolute inset-0 rounded-full bg-brand-red/25 mix-blend-screen blur-2xl transition-opacity duration-500 ${
+            width={974}
+            height={1024}
+            className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.45)] transition-opacity ${fade} ${
               heroMode ? "opacity-100" : "opacity-0"
             }`}
           />
+          {/* Hover disc: opposite state revealed locally at the cursor */}
+          <span
+            ref={discRef}
+            aria-hidden
+            className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+              discOn ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <Image
+              src={heroMode ? "/face-standin.webp" : "/mask-standin.webp"}
+              alt=""
+              width={974}
+              height={1024}
+              className="h-full w-full object-contain"
+            />
+          </span>
         </span>
         <span
           className={`mt-2 inline-block rounded-full px-4 py-2 font-display text-xs tracking-widest transition-colors ${

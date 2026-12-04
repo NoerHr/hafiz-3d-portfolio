@@ -37,7 +37,7 @@ export default function Hero() {
         </p>
 
         {/* Avatar area: 3D GLB when present, photo stand-in otherwise */}
-        <div className="relative flex min-h-[340px] items-center justify-center sm:min-h-[420px]">
+        <div className="relative flex min-h-[340px] w-full flex-col items-center justify-center sm:min-h-[420px]">
           {!glbMissing && <AvatarCanvas onMissing={onMissing} />}
           {glbMissing && <HeroStandin />}
         </div>
