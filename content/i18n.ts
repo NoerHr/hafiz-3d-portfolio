@@ -14,21 +14,21 @@ const en = {
   themeDark: "Dark",
   themeLight: "Light",
   langLabel: "Language",
-  heroKicker: "Hafiz Nur Rizki — Computer Science · Bekasi, Indonesia",
-  heroRole:
-    "Computer Science Student · Software Engineer · Data & Supply Chain",
-  heroTagline: "By day, developer. By hover, spider-hero.",
-  heroAlterEgo: "Alter ego: Arachnid Hafiz",
+  heroEyebrow: "HELLO — I'M",
+  heroRoleLine:
+    "Creative developer from Indonesia — I build expressive web experiences.",
+  heroAvailable: "Available for work — Indonesia · Remote",
   heroCtaWork: "See my work",
   heroCtaGame: "Play the game",
   heroCtaChat: "Say hi",
-  heroStandinHint:
-    "Hover to peek the spider-hero mask, tap the portrait to transform — the same reveal as the 3D avatar.",
+  heroMaskLabel:
+    "Hover — reveal the mask · Click — transform",
+  heroMaskLabelTouch: "Tap the avatar to transform",
+  heroMaskLabelHero:
+    "Hover — reveal the face · Click — back to Hafiz",
   heroMaskHint:
     "Hover the face to peek the mask, tap to transform into Arachnid Hafiz.",
   heroStandinAlt: "Portrait of Hafiz Nur Rizki",
-  heroModeFace: "HAFIZ",
-  heroModeHero: "ARACHNID HAFIZ",
   heroGlbNote: "The 3D avatar couldn't load, so here's the photo version — same hover & tap reveal.",
   aboutHeading: "About",
   aboutIntro:
@@ -45,6 +45,7 @@ const en = {
   statsProducts: "internal TWM products",
   cvDownload: "Download CV (.docx)",
   worksHeading: "Works",
+  worksViewAll: "View all on GitHub",
   worksSub:
     "Seven projects, each with its context, problem, process and evidence — a portfolio demonstrates, it doesn't just list.",
   worksCaseStudy: "Case study",
@@ -115,21 +116,21 @@ const id: Dict = {
   themeDark: "Gelap",
   themeLight: "Terang",
   langLabel: "Bahasa",
-  heroKicker: "Hafiz Nur Rizki — Ilmu Komputer · Bekasi, Indonesia",
-  heroRole:
-    "Mahasiswa Ilmu Komputer · Software Engineer · Data & Supply Chain",
-  heroTagline: "Siang hari developer. Saat di-hover, spider-hero.",
-  heroAlterEgo: "Alter ego: Arachnid Hafiz",
+  heroEyebrow: "HALO — SAYA",
+  heroRoleLine:
+    "Creative developer dari Indonesia — saya membangun pengalaman web yang ekspresif.",
+  heroAvailable: "Terbuka untuk kerja — Indonesia · Remote",
   heroCtaWork: "Lihat karyaku",
   heroCtaGame: "Main gamenya",
   heroCtaChat: "Sapa aku",
-  heroStandinHint:
-    "Arahkan kursor untuk mengintip topeng, ketuk potret untuk berubah — reveal yang sama dengan avatar 3D.",
+  heroMaskLabel:
+    "Hover — intip topengnya · Klik — berubah",
+  heroMaskLabelTouch: "Ketuk avatar untuk berubah",
+  heroMaskLabelHero:
+    "Hover — intip wajahnya · Klik — kembali jadi Hafiz",
   heroMaskHint:
     "Arahkan kursor ke wajah untuk mengintip topeng, ketuk untuk berubah jadi Arachnid Hafiz.",
   heroStandinAlt: "Potret Hafiz Nur Rizki",
-  heroModeFace: "HAFIZ",
-  heroModeHero: "ARACHNID HAFIZ",
   heroGlbNote: "Avatar 3D gagal dimuat, jadi ini versi foto — reveal hover & tap-nya sama.",
   aboutHeading: "Tentang",
   aboutIntro:
@@ -146,6 +147,7 @@ const id: Dict = {
   statsProducts: "produk internal TWM",
   cvDownload: "Unduh CV (.docx)",
   worksHeading: "Karya",
+  worksViewAll: "Lihat semua di GitHub",
   worksSub:
     "Tujuh project, masing-masing dengan konteks, masalah, proses, dan bukti — portfolio itu membuktikan, bukan sekadar daftar.",
   worksCaseStudy: "Studi kasus",

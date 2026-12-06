@@ -1,9 +1,26 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider, ThemeInitScript } from "@/components/ThemeProvider";
 
+// Research §4: one grotesk (Space Grotesk display) + Inter body, max 2
+// families. Loaded via next/font (self-hosted at build) so there is no
+// render-blocking Google Fonts request at runtime.
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-space",
+  display: "swap",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const viewport: Viewport = {
-  themeColor: "#0f2440",
+  themeColor: "#0b0b0f",
 };
 
 const SITE_TITLE = "Hafiz Nur Rizki — Developer · Data · Builder";
@@ -49,8 +66,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full scroll-smooth" suppressHydrationWarning>
-      <body className="theme-scope min-h-full bg-navy-deep font-sans text-offwhite antialiased">
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} h-full scroll-smooth`}
+      suppressHydrationWarning
+    >      <body className="theme-scope min-h-full bg-navy-deep font-sans text-offwhite antialiased">
         <ThemeInitScript />
         <ThemeProvider>{children}</ThemeProvider>
       </body>

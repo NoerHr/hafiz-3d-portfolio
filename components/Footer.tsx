@@ -5,12 +5,15 @@ import { useLang } from "@/components/LangProvider";
 export default function Footer() {
   const { t } = useLang();
   return (
-    <footer id="contact" className="bg-navy-deep px-4 pb-10 pt-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+    <footer id="contact" className="bg-ground px-6 pb-10 pt-24 lg:px-12 lg:pt-32">
+      <div className="mx-auto max-w-7xl">
         <h2
           data-reveal
-          className="font-display text-3xl text-offwhite sm:text-4xl"
+          className="border-b border-white/10 pb-6 font-display text-3xl text-offwhite sm:text-4xl"
         >
+          <span className="mr-3 font-mono text-sm font-bold text-spider">
+            05
+          </span>
           {t.footerHeading}
         </h2>
         <p data-reveal className="mt-3 max-w-2xl text-base text-muted">

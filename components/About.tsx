@@ -269,14 +269,19 @@ function Stats() {
 export default function About() {
   const { t } = useLang();
   return (
-    <section id="about" className="bg-navy-deep px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <h2
+    <section id="about" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
+      <div className="mx-auto max-w-7xl">
+        <div
           data-reveal
-          className="font-display text-3xl text-offwhite sm:text-4xl"
+          className="flex items-end justify-between gap-4 border-b border-white/10 pb-6"
         >
-          <span className="text-brand-red">/</span> {t.aboutHeading}
-        </h2>
+          <h2 className="font-display text-3xl text-offwhite sm:text-4xl">
+            <span className="mr-3 font-mono text-sm font-bold text-spider">
+              01
+            </span>
+            {t.aboutHeading}
+          </h2>
+        </div>
         <p
           data-reveal
           className="mt-6 max-w-3xl text-base leading-relaxed text-offwhite/85 sm:text-lg"

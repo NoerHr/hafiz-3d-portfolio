@@ -43,13 +43,16 @@ export default function Playground() {
   };
 
   return (
-    <section id="playground" className="bg-navy-deep px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+    <section id="playground" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
+      <div className="mx-auto max-w-7xl">
         <h2
           data-reveal
-          className="font-display text-3xl text-offwhite sm:text-4xl"
+          className="border-b border-white/10 pb-6 font-display text-3xl text-offwhite sm:text-4xl"
         >
-          <span className="text-brand-red">/</span> {t.playgroundHeading}
+          <span className="mr-3 font-mono text-sm font-bold text-spider">
+            03
+          </span>
+          {t.playgroundHeading}
         </h2>
 
         {playing ? (

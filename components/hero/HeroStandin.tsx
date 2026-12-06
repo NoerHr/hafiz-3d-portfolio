@@ -32,6 +32,15 @@ export default function HeroStandin() {
   const downAt = useRef<{ x: number; y: number; t: number } | null>(null);
   const dragged = useRef(false);
   const keyFadeTimer = useRef<number | null>(null);
+  // True while the user is driving the disc (pointer or keyboard) — the
+  // idle peek cue must not fight them.
+  const busyRef = useRef(false);
+  const peekTimer = useRef<number | null>(null);
+  const [isTouch] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  );
 
   const applyDisc = useCallback(() => {
     const el = discRef.current;
@@ -69,9 +78,37 @@ export default function HeroStandin() {
     () => () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (keyFadeTimer.current) window.clearTimeout(keyFadeTimer.current);
+      if (peekTimer.current) window.clearTimeout(peekTimer.current);
     },
     [],
   );
+
+  // Idle peek cue (research §4): every ~6s the mask peeks at the face
+  // for 400ms so the interaction is discovered without the hint.
+  useEffect(() => {
+    if (reduced) return;
+    const id = window.setInterval(() => {
+      if (heroMode || busyRef.current) return;
+      const box = boxRef.current;
+      if (!box) return;
+      const at = {
+        x: box.clientWidth * 0.5,
+        y: box.clientHeight * 0.3,
+      };
+      target.current = at;
+      cur.current = { ...at };
+      setDiscOn(true);
+      kickLoop();
+      if (peekTimer.current) window.clearTimeout(peekTimer.current);
+      peekTimer.current = window.setTimeout(() => {
+        if (!busyRef.current) setDiscOn(false);
+      }, 400);
+    }, 6000);
+    return () => {
+      window.clearInterval(id);
+      if (peekTimer.current) window.clearTimeout(peekTimer.current);
+    };
+  }, [reduced, heroMode, kickLoop]);
 
   const toggle = useCallback(() => setHeroMode((v) => !v), []);
 
@@ -86,6 +123,7 @@ export default function HeroStandin() {
     if (cur.current.x === 0 && cur.current.y === 0) {
       cur.current = { ...target.current };
     }
+    busyRef.current = true;
     setDiscOn(true);
     kickLoop();
   };
@@ -139,6 +177,7 @@ export default function HeroStandin() {
     } else if (e.key === "Escape") {
       setHeroMode(false);
       setDiscOn(false);
+      busyRef.current = false;
       return;
     }
     if (moved) {
@@ -146,10 +185,14 @@ export default function HeroStandin() {
       if (cur.current.x === 0 && cur.current.y === 0) {
         cur.current = { ...target.current };
       }
+      busyRef.current = true;
       setDiscOn(true);
       kickLoop();
       if (keyFadeTimer.current) window.clearTimeout(keyFadeTimer.current);
-      keyFadeTimer.current = window.setTimeout(() => setDiscOn(false), 1200);
+      keyFadeTimer.current = window.setTimeout(() => {
+        setDiscOn(false);
+        busyRef.current = false;
+      }, 1200);
     }
   };
 
@@ -165,15 +208,18 @@ export default function HeroStandin() {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerLeave={() => setDiscOn(false)}
+        onPointerLeave={() => {
+          busyRef.current = false;
+          setDiscOn(false);
+        }}
         onKeyDown={onKeyDown}
         aria-pressed={heroMode}
         aria-label={t.heroMaskHint}
-        className="group relative block min-h-11 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber"
+        className="group relative block min-h-11 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-spider"
       >
         <span
           ref={boxRef}
-          className="floaty relative block h-[300px] w-[260px] touch-pan-y sm:h-[380px] sm:w-[330px]"
+          className="floaty relative block aspect-[974/1024] h-[52vh] max-h-[560px] w-auto touch-pan-y lg:h-[68vh]"
         >
           {/* Crossfading layers: face <-> mask (tap = full transform) */}
           <Image
@@ -213,18 +259,18 @@ export default function HeroStandin() {
             />
           </span>
         </span>
-        <span
-          className={`mt-2 inline-block rounded-full px-4 py-2 font-display text-xs tracking-widest transition-colors ${
-            heroMode
-              ? "bg-brand-red text-on-brand"
-              : "bg-white/10 text-offwhite/85 group-hover:bg-white/20"
-          }`}
-        >
-          {heroMode ? t.heroModeHero : t.heroModeFace}
-        </span>
       </button>
-      <p className="mt-3 max-w-xs text-center text-sm text-muted">
-        {t.heroStandinHint}
+      {/* Interaction label (research §4): mono 12px + pulsing red dot. */}
+      <p className="mt-3 flex max-w-xs items-center justify-center gap-2 text-center font-mono text-xs text-muted">
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="absolute inline-flex h-full w-full rounded-full bg-spider opacity-75 motion-safe:animate-ping" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-spider" />
+        </span>
+        {isTouch
+          ? t.heroMaskLabelTouch
+          : heroMode
+            ? t.heroMaskLabelHero
+            : t.heroMaskLabel}
       </p>
     </div>
   );

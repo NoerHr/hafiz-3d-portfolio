@@ -12,14 +12,27 @@ export default function Works() {
   const open = projects.find((p) => p.id === openId) ?? null;
 
   return (
-    <section id="works" className="bg-navy px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <h2
+    <section id="works" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
+      <div className="mx-auto max-w-7xl">
+        <div
           data-reveal
-          className="font-display text-3xl text-offwhite sm:text-4xl"
+          className="flex items-end justify-between gap-4 border-b border-white/10 pb-6"
         >
-          <span className="text-brand-red">/</span> {t.worksHeading}
-        </h2>
+          <h2 className="font-display text-3xl text-offwhite sm:text-4xl">
+            <span className="mr-3 font-mono text-sm font-bold text-spider">
+              02
+            </span>
+            {t.worksHeading}
+          </h2>
+          <a
+            href="https://github.com/NoerHr?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden shrink-0 text-sm font-semibold text-spider hover:underline sm:block"
+          >
+            {t.worksViewAll} ↗
+          </a>
+        </div>
         <p data-reveal className="mt-4 max-w-3xl text-base text-offwhite/85">
           {t.worksSub}
         </p>

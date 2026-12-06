@@ -18,7 +18,7 @@ function Loader({ onSkip }: { onSkip: () => void }) {
   const { t } = useLang();
   return (
     <div
-      className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-navy-deep"
+      className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-ground"
       role="status"
       aria-label={t.loaderText}
     >
@@ -27,7 +27,7 @@ function Loader({ onSkip }: { onSkip: () => void }) {
           className="web-line"
           d="M10 110 L60 40 L110 100 L160 30 L210 110"
           fill="none"
-          stroke="#f59e0b"
+          stroke="#e5484d"
           strokeWidth="2"
         />
         <circle cx="110" cy="60" r="10" fill="#c8102e" />

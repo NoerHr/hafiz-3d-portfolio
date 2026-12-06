@@ -5,13 +5,16 @@ import { useLang } from "@/components/LangProvider";
 export default function ChatSection() {
   const { t } = useLang();
   return (
-    <section id="chat" className="bg-navy px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+    <section id="chat" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
+      <div className="mx-auto max-w-7xl">
         <h2
           data-reveal
-          className="font-display text-3xl text-offwhite sm:text-4xl"
+          className="border-b border-white/10 pb-6 font-display text-3xl text-offwhite sm:text-4xl"
         >
-          <span className="text-brand-red">/</span> {t.chatHeading}
+          <span className="mr-3 font-mono text-sm font-bold text-spider">
+            04
+          </span>
+          {t.chatHeading}
         </h2>
         <div data-reveal className="mt-6 max-w-3xl rounded-3xl border border-white/10 bg-navy-card p-6">
           <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold tracking-widest text-on-accent">

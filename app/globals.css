@@ -1,25 +1,32 @@
 @import "tailwindcss";
 
 @theme {
+  /* Flat ground + ONE accent hue (research §4): spider-red is the only
+     accent. Two values of the same hue: bright #e5484d for text/glow on
+     dark, deep #c8102e for solid fills with white text. The old amber
+     hue is retired — its tokens now point at spider-red so legacy
+     usages (badges, stats, game HUD) stay one hue. */
   --color-brand-red: #c8102e;
   --color-brand-red-dark: #8f0b21;
+  --color-spider: #e5484d;
+  --color-ground: #0b0b0f;
   --color-navy: #0f2440;
   --color-navy-deep: #0a1829;
-  --color-navy-card: #12294a;
-  --color-amber: #f59e0b;
-  --color-amber-text: #f59e0b;
-  --color-offwhite: #f9f7f2;
-  --color-muted: #9fb0c3;
+  --color-navy-card: #14141a;
+  --color-amber: #e5484d;
+  --color-amber-text: #e5484d;
+  --color-offwhite: #f5f5f2;
+  --color-muted: #9a9aa3;
   --color-ink: #101828;
   /* Text that sits ON a saturated colour and must stay put in both themes:
      on-accent = dark text on amber buttons/badges, on-brand = light text
      on brand-red. (Plain text-offwhite switches with the theme instead.) */
   --color-on-accent: #0a1829;
-  --color-on-brand: #f9f7f2;
+  --color-on-brand: #f5f5f2;
 
-  --font-display: "Arial Black", "Archivo Black", "Helvetica Neue",
+  --font-display: var(--font-space), "Arial Black", "Helvetica Neue",
     Arial, sans-serif;
-  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
@@ -27,7 +34,7 @@ html {
 }
 
 body {
-  background: var(--color-navy-deep);
+  background: var(--color-ground);
   color: var(--color-offwhite);
   overflow-x: hidden;
   /* Theme switch fade (instant under prefers-reduced-motion, see below). */
@@ -50,14 +57,16 @@ body {
 }
 
 [data-theme="light"] .theme-scope {
+  --color-ground: #f9f7f2;
+  --color-spider: #c8102e;
   --color-navy-deep: #f9f7f2;
   --color-navy: #ece9e0;
   --color-navy-card: #ffffff;
   --color-offwhite: #0f2440;
   --color-muted: #5b6675;
-  /* Amber text darkens for contrast on white (#f59e0b on white is ~2:1);
-     amber BACKGROUNDS keep #f59e0b so buttons keep navy text. */
-  --color-amber-text: #b45309;
+  /* Spider-red text darkens for contrast on white (#e5484d on white is
+     ~3.6:1); spider BACKGROUNDS keep #e5484d so buttons keep their look. */
+  --color-amber-text: #c8102e;
   /* Translucent white overlays/borders become dark tints on light bg. */
   --color-white: #0f2440;
   --skill-line: rgb(15 36 64 / 0.16);
@@ -70,12 +79,14 @@ body {
 /* Dark-scene restore — must come AFTER the light rule (same specificity,
    later wins). Restores every token the light theme re-points. */
 .theme-scope .dark-scene {
+  --color-ground: #0b0b0f;
+  --color-spider: #e5484d;
   --color-navy-deep: #0a1829;
   --color-navy: #0f2440;
-  --color-navy-card: #12294a;
-  --color-offwhite: #f9f7f2;
-  --color-muted: #9fb0c3;
-  --color-amber-text: #f59e0b;
+  --color-navy-card: #14141a;
+  --color-offwhite: #f5f5f2;
+  --color-muted: #9a9aa3;
+  --color-amber-text: #e5484d;
   --color-white: #ffffff;
 }
 
@@ -89,7 +100,8 @@ body {
   outline-offset: 2px;
 }
 
-/* Giant outlined display type (lape-style poster type) */
+/* Ghost outline — ONLY as decoration behind a solid heading (research
+   §4: Blocksy "Services" pattern). Never as the hero name itself. */
 .giant-outline {
   color: transparent;
   -webkit-text-stroke: 2px rgb(249 247 242 / 0.22);

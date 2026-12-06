@@ -125,7 +125,7 @@ function WebBurst({ burstRef }: { burstRef: { current: BurstState } }) {
         ref={matRef}
         size={0.055}
         map={dot}
-        color="#f59e0b"
+        color="#e5484d"
         transparent
         opacity={0}
         depthWrite={false}
@@ -195,7 +195,7 @@ uniform float uGlobalMix;`,
   diffuseColor.rgb = mix(diffuseColor.rgb, maskTexel.rgb, mixAmt);
   float ring = smoothstep(uRadius * 0.80, uRadius * 0.95, dHit)
     * (1.0 - smoothstep(uRadius * 0.95, uRadius * 1.08, dHit)) * uDisc;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.961, 0.620, 0.043), ring * 0.55);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.898, 0.282, 0.302), ring * 0.55);
 }`,
       );
   };
@@ -244,6 +244,12 @@ function AvatarModel({
   const downAt = useRef<{ x: number; y: number; t: number } | null>(null);
   const dragging = useRef(false);
   const tmpV = useRef(new THREE.Vector3());
+  const hovering = useRef(false);
+  const rimRef = useRef<THREE.PointLight>(null);
+  // Idle peek cue (research §4): every ~6s the mask peeks for 400ms so
+  // the interaction is discovered without the hint. Times are render-
+  // clock seconds; skipped on reduced motion and in hero mode.
+  const peek = useRef({ next: 6, until: 0, active: false });
 
   // Patch materials once the GLB is in (idempotent via userData flag).
   useLayoutEffect(() => {
@@ -287,6 +293,31 @@ function AvatarModel({
       g.rotation.y += (state.pointer.x * 0.26 - g.rotation.y) * k;
       g.rotation.x += (-state.pointer.y * 0.18 - g.rotation.x) * k;
     }
+    // Hover: avatar scales 1.03x + red rim-light intensifies; idle peek
+    // cue every ~6s (400ms) when nobody is hovering and we're in face mode.
+    const t = state.clock.elapsedTime;
+    const pk = peek.current;
+    if (!reduced.current && !mixState.current.value) {
+      if (t > pk.next && !hovering.current && !pk.active) {
+        pk.active = true;
+        pk.until = t + 0.4;
+        pk.next = t + 6;
+        discState.current.targetHit.copy(FACE_CENTER);
+        discState.current.targetDisc = 1;
+      }
+      if (pk.active && t > pk.until) {
+        pk.active = false;
+        if (!hovering.current) discState.current.targetDisc = 0;
+      }
+    }
+    const targetScale = hovering.current ? 1.35 * 1.03 : 1.35;
+    const sk = 1 - Math.exp(-delta / 0.2);
+    const s = g.scale.x + (targetScale - g.scale.x) * sk;
+    g.scale.setScalar(s);
+    if (rimRef.current) {
+      const targetI = hovering.current ? 2.2 : 0.25;
+      rimRef.current.intensity += (targetI - rimRef.current.intensity) * sk;
+    }
     // Hover disc: lerp the hit point (~0.15s) and fade the disc.
     const d = discState.current;
     const lk = 1 - Math.exp(-delta / 0.15);
@@ -312,8 +343,10 @@ function AvatarModel({
     if (inHeadBox(p)) {
       discState.current.targetHit.copy(p);
       discState.current.targetDisc = 1;
+      hovering.current = true;
     } else {
       discState.current.targetDisc = 0;
+      hovering.current = false;
     }
   };
 
@@ -353,11 +386,12 @@ function AvatarModel({
 
   const onPointerOut = () => {
     discState.current.targetDisc = 0;
+    hovering.current = false;
   };
 
   return (
     <>
-      <group ref={groupRef} position={[0, -1.1, 0]}>
+      <group ref={groupRef} position={[0, -1.05, 0]} scale={1.35}>
         <primitive
           object={scene}
           onPointerDown={onPointerDown}
@@ -366,6 +400,13 @@ function AvatarModel({
           onPointerOut={onPointerOut}
         />
       </group>
+      <pointLight
+        ref={rimRef}
+        position={[1.8, 1.6, 1.5]}
+        color="#e5484d"
+        intensity={0.25}
+        distance={7}
+      />
       <WebBurst burstRef={burstRef} />
     </>
   );
@@ -397,6 +438,11 @@ export default function AvatarCanvas({
     "checking",
   );
   const [heroMode, setHeroMode] = useState(false);
+  const [isTouch] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  );
   const [webglOK] = useState(() => {
     if (typeof window === "undefined") return true;
     try {
@@ -535,14 +581,33 @@ export default function AvatarCanvas({
         aria-label={t.heroMaskHint}
         aria-pressed={heroMode}
         onKeyDown={onKeyDown}
-        className="relative h-[340px] w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-amber sm:h-[420px]"
+        className="relative h-[52vh] w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-spider lg:h-[68vh]"
       >
-        <Canvas
-          dpr={[1, 1.5]}
-          camera={{ position: [0, 0.2, 4.2], fov: 40 }}
-          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
+        {/* Accent disc behind the avatar — flips to solid red on transform
+            (research §4). Baseline hairline the avatar stands on. */}
+        <div
           aria-hidden
+          className="absolute inset-0 flex items-center justify-center"
         >
+          <div
+            className={`aspect-square h-[82%] rounded-full transition-all duration-500 ${
+              heroMode
+                ? "bg-brand-red/20 ring-2 ring-brand-red/60"
+                : "bg-white/[0.03] ring-1 ring-white/10"
+            }`}
+          />
+        </div>
+        <div
+          aria-hidden
+          className="absolute inset-x-8 bottom-1 h-px bg-white/10"
+        />
+        <div className="absolute inset-0">
+          <Canvas
+            dpr={[1, 1.5]}
+            camera={{ position: [0, 0.35, 4.2], fov: 40 }}
+            gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
+            aria-hidden
+          >
           <ambientLight intensity={0.7} />
           <directionalLight position={[3, 4, 5]} intensity={1.2} />
           <AvatarEnv />
@@ -558,18 +623,22 @@ export default function AvatarCanvas({
             </GlbErrorBoundary>
           </Suspense>
         </Canvas>
+        </div>
       </div>
-      <span
-        className={`mt-2 inline-block rounded-full px-4 py-2 font-display text-xs tracking-widest transition-colors ${
-          heroMode
-            ? "bg-brand-red text-on-brand"
-            : "bg-white/10 text-offwhite/85"
-        }`}
-      >
-        {heroMode ? t.heroModeHero : t.heroModeFace}
-      </span>
-      <p className="mt-3 max-w-xs text-center text-sm text-muted">
-        {t.heroMaskHint}
+      {/* Interaction label at the avatar (research §4): mono 12px +
+          pulsing red dot; copy follows the mode and the pointer type.
+          The old "HAFIZ" badge is gone — the availability pill in the
+          hero copy says what the badge used to repeat. */}
+      <p className="mt-3 flex max-w-xs items-center justify-center gap-2 text-center font-mono text-xs text-muted">
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="absolute inline-flex h-full w-full rounded-full bg-spider opacity-75 motion-safe:animate-ping" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-spider" />
+        </span>
+        {isTouch
+          ? t.heroMaskLabelTouch
+          : heroMode
+            ? t.heroMaskLabelHero
+            : t.heroMaskLabel}
       </p>
     </div>
   );

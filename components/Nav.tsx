@@ -49,9 +49,9 @@ export default function Nav() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-navy-deep/85 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ground/85 backdrop-blur-md">
       <nav
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"
+        className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-6 lg:px-12"
         aria-label="Main"
       >
         <button
@@ -74,7 +74,7 @@ export default function Nav() {
               key={l.id}
               type="button"
               onClick={() => go(l.id)}
-              className="min-h-11 rounded-full px-3 text-sm font-medium text-offwhite/85 transition-colors hover:bg-white/10 hover:text-offwhite"
+              className="min-h-11 rounded-full px-3 text-[13px] font-medium text-offwhite/85 transition-colors hover:bg-white/10 hover:text-offwhite"
             >
               {t[l.key]}
             </button>
@@ -123,7 +123,7 @@ export default function Nav() {
       </nav>
 
       {open && (
-        <div className="border-t border-white/10 bg-navy-deep px-4 py-2 md:hidden">
+        <div className="border-t border-white/10 bg-ground px-6 py-2 md:hidden">
           {LINKS.map((l) => (
             <button
               key={l.id}
