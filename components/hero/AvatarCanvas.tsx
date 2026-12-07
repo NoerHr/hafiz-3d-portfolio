@@ -43,6 +43,17 @@ import { useLang } from "@/components/LangProvider";
 const FACE_CENTER = new THREE.Vector3(0, 1.72, 0.09); // bind space
 const HEAD_BOX = { x: 0.13, yMin: 1.55, yMax: 1.86, zMin: -0.15 };
 const DISC_RADIUS = 0.042; // ~20% of the 0.202-wide face
+// Half-body framing (7 Des 2026, hafiz: full-body "kurang bagus").
+// Portrait lens (fov 25) aimed at the head: the face lands ~30% of the
+// stage height, shoulders + upper chest fill the frame, legs/feet are
+// cropped out. The avatar group origin sits far below the frame, so
+// pointer-follow rotates a pivot AT head height instead of the group
+// (else the head would swing out of frame). Head centre in world space:
+// bind 1.72 * 1.35 - 1.05.
+const HEAD_WORLD_Y = 1.27;
+const CAMERA_Y = 1.2;
+const CAMERA_Z = 2.05;
+const CAMERA_FOV = 25;
 const TAP_MAX_MOVE = 8; // px
 const TAP_MAX_MS = 600;
 const BURST_COUNT = 56;
@@ -152,6 +163,16 @@ function AvatarEnv() {
   return null;
 }
 
+/** Portrait camera: aim at the head and hold the lookAt (R3F does not
+    re-apply it on resize). */
+function CameraRig() {
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    camera.lookAt(0, CAMERA_Y, 0);
+  }, [camera]);
+  return null;
+}
+
 function patchBodyMaterial(mat: THREE.MeshStandardMaterial, u: MaskUniforms) {
   const m = mat as THREE.MeshStandardMaterial & {
     userData: { maskPatched?: boolean };
@@ -218,6 +239,7 @@ function AvatarModel({
 }) {
   const { scene, animations } = useGLTF("/avatar.glb");
   const groupRef = useRef<THREE.Group>(null);
+  const pivotRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.SkinnedMesh | null>(null);
   const headBoneRef = useRef<THREE.Object3D | null>(null);
   const reduced = useRef(
@@ -281,17 +303,20 @@ function AvatarModel({
 
   useFrame((state, delta) => {
     const g = groupRef.current;
-    if (!g) return;
+    const p = pivotRef.current;
+    if (!g || !p) return;
     // Idle motion comes from the GLB's own idle clip (breathing, arms
-    // down, head sway). The group only adds pointer-follow (max ±15°).
+    // down, head sway). Pointer-follow (max ±15°) rotates the PIVOT at
+    // head height — rotating the group itself would swing the head out
+    // of the tight half-body frame (its origin is far below it).
     // Reduced motion: fully static.
     if (reduced.current) {
-      g.rotation.y = 0;
-      g.rotation.x = 0;
+      p.rotation.y = 0;
+      p.rotation.x = 0;
     } else {
       const k = Math.min(1, delta * 4);
-      g.rotation.y += (state.pointer.x * 0.26 - g.rotation.y) * k;
-      g.rotation.x += (-state.pointer.y * 0.18 - g.rotation.x) * k;
+      p.rotation.y += (state.pointer.x * 0.26 - p.rotation.y) * k;
+      p.rotation.x += (-state.pointer.y * 0.18 - p.rotation.x) * k;
     }
     // Hover: avatar scales 1.03x + red rim-light intensifies; idle peek
     // cue every ~6s (400ms) when nobody is hovering and we're in face mode.
@@ -310,10 +335,13 @@ function AvatarModel({
         if (!hovering.current) discState.current.targetDisc = 0;
       }
     }
-    const targetScale = hovering.current ? 1.35 * 1.03 : 1.35;
+    // Hover zoom scales the PIVOT (at head height) so the face grows
+    // around itself instead of drifting up out of the tight frame
+    // (scaling the inner group would lift the head ~7% of the frame).
+    const targetScale = hovering.current ? 1.03 : 1;
     const sk = 1 - Math.exp(-delta / 0.2);
-    const s = g.scale.x + (targetScale - g.scale.x) * sk;
-    g.scale.setScalar(s);
+    const s = p.scale.x + (targetScale - p.scale.x) * sk;
+    p.scale.setScalar(s);
     if (rimRef.current) {
       const targetI = hovering.current ? 2.2 : 0.25;
       rimRef.current.intensity += (targetI - rimRef.current.intensity) * sk;
@@ -391,14 +419,20 @@ function AvatarModel({
 
   return (
     <>
-      <group ref={groupRef} position={[0, -1.05, 0]} scale={1.35}>
-        <primitive
-          object={scene}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerOut={onPointerOut}
-        />
+      {/* Pivot at head height so pointer-follow turns the head in place
+          (half-body framing: the group origin is far below the frame).
+          Inner group offset keeps the avatar at the same world height
+          as before (1.27 + (-1.05 - 1.27) = -1.05). */}
+      <group ref={pivotRef} position={[0, HEAD_WORLD_Y, 0]}>
+        <group ref={groupRef} position={[0, -1.05 - HEAD_WORLD_Y, 0]} scale={1.35}>
+          <primitive
+            object={scene}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerOut={onPointerOut}
+          />
+        </group>
       </group>
       <pointLight
         ref={rimRef}
@@ -581,10 +615,11 @@ export default function AvatarCanvas({
         aria-label={t.heroMaskHint}
         aria-pressed={heroMode}
         onKeyDown={onKeyDown}
-        className="relative h-[52vh] w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-spider lg:h-[68vh]"
+        className="relative h-[40vh] w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-spider lg:h-[68vh]"
       >
         {/* Accent disc behind the avatar — flips to solid red on transform
-            (research §4). Baseline hairline the avatar stands on. */}
+            (research §4). Half-body portrait: no floor/baseline line —
+            the bust is cropped at the chest, deliberately. */}
         <div
           aria-hidden
           className="absolute inset-0 flex items-center justify-center"
@@ -597,20 +632,17 @@ export default function AvatarCanvas({
             }`}
           />
         </div>
-        <div
-          aria-hidden
-          className="absolute inset-x-8 bottom-1 h-px bg-white/10"
-        />
         <div className="absolute inset-0">
           <Canvas
             dpr={[1, 1.5]}
-            camera={{ position: [0, 0.35, 4.2], fov: 40 }}
+            camera={{ position: [0, CAMERA_Y, CAMERA_Z], fov: CAMERA_FOV }}
             gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
             aria-hidden
           >
           <ambientLight intensity={0.7} />
           <directionalLight position={[3, 4, 5]} intensity={1.2} />
           <AvatarEnv />
+          <CameraRig />
           <Suspense fallback={null}>
             <GlbErrorBoundary onError={onMissing}>
               <AvatarModel

@@ -31,7 +31,7 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="dark-scene relative min-h-svh overflow-hidden bg-ground px-6 pb-16 pt-28 lg:px-12 lg:pt-32"
+      className="dark-scene relative min-h-svh overflow-hidden bg-ground px-6 pb-16 pt-20 lg:px-12 lg:pt-32"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-8">
         {/* Left — copy (55%) */}
