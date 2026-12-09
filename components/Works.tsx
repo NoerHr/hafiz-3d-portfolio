@@ -6,6 +6,7 @@ import SectionHeading from "@/components/SectionHeading";
 import { projects } from "@/content/projects";
 import GalleryCanvas from "@/components/gallery/GalleryCanvas";
 import CaseStudyModal from "@/components/CaseStudyModal";
+import Tilt from "@/components/Tilt";
 
 const FLOW = ["Draft", "Approved", "ACC FD", "Order", "Done"];
 
@@ -35,10 +36,9 @@ export default function Works() {
           }
         />
 
-        <article
-          data-reveal="rise"
-          className="mt-12 grid overflow-hidden border border-line bg-canvas lg:grid-cols-12"
-        >
+        <div data-reveal="rise" className="mt-12">
+        <Tilt>
+        <article className="grid overflow-hidden border border-line bg-canvas lg:grid-cols-12">
           <div className="p-6 sm:p-8 lg:col-span-5 lg:p-10">
             <p className="eyebrow text-accent-strong">{t.worksFeatured} / 01</p>
             <h3 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em]">
@@ -104,6 +104,8 @@ export default function Works() {
             </div>
           </div>
         </article>
+        </Tilt>
+        </div>
 
         <GalleryCanvas onSelect={(project) => setOpenId(project.id)} />
 

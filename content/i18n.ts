@@ -26,18 +26,14 @@ const en = {
   heroProofProducts: "2 internal products shipped at TWM",
   heroProofSessions: "100+ class sessions facilitated",
   heroProofStudy: "Computer Science, Cakrawala University",
-  heroAvatarHint:
-    "Move your pointer, drag sideways, or tap the portrait. Use arrow keys and Enter when it is focused.",
-  heroAvatarLabel: "Interactive portrait of Hafiz Nur Rizki",
+  heroPhotoHint:
+    "Move your pointer over the photo, drag sideways, or tap it to change the focus. Arrow keys shift the photo and Enter changes the focus when it is selected.",
+  heroPhotoLabel: "Interactive photo of Hafiz Nur Rizki",
   heroContextLabel: "Current focus",
   heroContext1: "Product thinking",
   heroContext2: "Frontend craft",
   heroContext3: "Data operations",
   heroContext4: "Interface design",
-  heroStandinAlt: "Portrait of Hafiz Nur Rizki",
-  heroLoading: "Loading 3D portrait",
-  heroGlbNote:
-    "The 3D portrait could not load, so the photo version is shown with the same drag and tap interaction.",
   aboutHeading: "A builder who can read the operation",
   aboutIntro:
     "I am Hafiz Nur Rizki, a Computer Science student at Cakrawala University with hands-on experience across software engineering, UI/UX design, data operations, education, and project coordination. At TWM I shipped two internal products and designed interfaces. At Dibimbing I worked as a Field Education Consultant. On campus I facilitated more than 100 class sessions and helped lead the student government internal division. My strongest work sits between product decisions, interface detail, and operational evidence.",
@@ -140,18 +136,14 @@ const id: Dict = {
   heroProofProducts: "2 produk internal dirilis di TWM",
   heroProofSessions: "100+ sesi kelas difasilitasi",
   heroProofStudy: "Ilmu Komputer, Cakrawala University",
-  heroAvatarHint:
-    "Gerakkan pointer, seret ke samping, atau ketuk portrait. Saat fokus, gunakan tombol panah dan Enter.",
-  heroAvatarLabel: "Portrait interaktif Hafiz Nur Rizki",
+  heroPhotoHint:
+    "Gerakkan pointer di atas foto, seret ke samping, atau ketuk foto untuk mengganti fokus. Tombol panah menggeser foto dan Enter mengganti fokus saat foto terpilih.",
+  heroPhotoLabel: "Foto interaktif Hafiz Nur Rizki",
   heroContextLabel: "Fokus saat ini",
   heroContext1: "Pemikiran produk",
   heroContext2: "Craft frontend",
   heroContext3: "Operasional data",
   heroContext4: "Desain antarmuka",
-  heroStandinAlt: "Potret Hafiz Nur Rizki",
-  heroLoading: "Memuat portrait 3D",
-  heroGlbNote:
-    "Portrait 3D gagal dimuat, jadi versi foto ditampilkan dengan interaksi seret dan ketuk yang sama.",
   aboutHeading: "Builder yang bisa membaca operasional",
   aboutIntro:
     "Nama saya Hafiz Nur Rizki, mahasiswa Ilmu Komputer di Cakrawala University dengan pengalaman langsung di software engineering, desain UI/UX, operasional data, pendidikan, dan koordinasi proyek. Di TWM saya merilis dua produk internal dan merancang antarmuka. Di Dibimbing saya bekerja sebagai Field Education Consultant. Di kampus saya memfasilitasi lebih dari 100 sesi kelas dan membantu memimpin divisi internal student government. Karya terkuat saya berada di antara keputusan produk, detail antarmuka, dan bukti operasional.",
