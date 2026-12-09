@@ -24,7 +24,10 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("hafiz-lang");
-      if (saved === "en" || saved === "id") setLangState(saved);
+      if (saved === "en" || saved === "id") {
+        setLangState(saved);
+        document.documentElement.lang = saved;
+      }
     } catch {
       /* storage unavailable — stay on EN */
     }

@@ -53,7 +53,13 @@ function CameraRig() {
   return null;
 }
 
-function AvatarModel({ interaction }: { interaction: React.MutableRefObject<Interaction> }) {
+function AvatarModel({
+  interaction,
+  onReady,
+}: {
+  interaction: React.MutableRefObject<Interaction>;
+  onReady: () => void;
+}) {
   const { scene, animations } = useGLTF("/avatar.glb");
   const groupRef = useRef<THREE.Group>(null);
   const pivotRef = useRef<THREE.Group>(null);
@@ -64,6 +70,7 @@ function AvatarModel({ interaction }: { interaction: React.MutableRefObject<Inte
   const { actions, names } = useAnimations(animations, groupRef);
   const seenReaction = useRef(0);
   const reactionStartedAt = useRef(-10);
+  const readySent = useRef(false);
 
   useEffect(() => {
     const clip = names[0] ? actions[names[0]] : undefined;
@@ -96,6 +103,10 @@ function AvatarModel({ interaction }: { interaction: React.MutableRefObject<Inte
   useFrame((state, delta) => {
     const pivot = pivotRef.current;
     if (!pivot) return;
+    if (!readySent.current) {
+      readySent.current = true;
+      onReady();
+    }
     const dt = Math.min(delta, 0.05);
     const value = interaction.current;
 
@@ -163,12 +174,13 @@ class GlbErrorBoundary extends Component<
 export default function AvatarCanvas({
   onMissing,
   onReact,
+  onReady,
 }: {
   onMissing: () => void;
   onReact: () => void;
+  onReady: () => void;
 }) {
   const { t } = useLang();
-  const [status, setStatus] = useState<"checking" | "glb" | "missing">("checking");
   const [inView, setInView] = useState(true);
   const stageRef = useRef<HTMLDivElement>(null);
   const [webglOK] = useState(() => {
@@ -199,27 +211,8 @@ export default function AvatarCanvas({
   } | null>(null);
 
   useEffect(() => {
-    if (!webglOK) {
-      setStatus("missing");
-      onMissing();
-      return;
-    }
-    let alive = true;
-    fetch("/avatar.glb", { method: "HEAD" })
-      .then((response) => {
-        if (alive) setStatus(response.ok ? "glb" : "missing");
-      })
-      .catch(() => {
-        if (alive) setStatus("missing");
-      });
-    return () => {
-      alive = false;
-    };
+    if (!webglOK) onMissing();
   }, [webglOK, onMissing]);
-
-  useEffect(() => {
-    if (status === "missing") onMissing();
-  }, [status, onMissing]);
 
   useEffect(() => {
     const element = stageRef.current;
@@ -230,7 +223,7 @@ export default function AvatarCanvas({
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [status]);
+  }, []);
 
   const react = () => {
     interaction.current.reactionToken += 1;
@@ -285,7 +278,7 @@ export default function AvatarCanvas({
     if (!current || current.id !== event.pointerId) return;
     pointer.current = null;
     interaction.current.dragging = false;
-    if (!current.moved && performance.now() - current.startedAt < 650) react();
+    if (!current.moved) react();
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -314,7 +307,7 @@ export default function AvatarCanvas({
     }
   };
 
-  if (status !== "glb" || !webglOK) return null;
+  if (!webglOK) return null;
 
   return (
     <div
@@ -336,7 +329,7 @@ export default function AvatarCanvas({
       onPointerUp={endPointer}
       onPointerCancel={endPointer}
       onKeyDown={onKeyDown}
-      className="relative h-[25rem] w-full touch-pan-y select-none lg:h-[38rem]"
+      className="relative h-full w-full touch-pan-y select-none"
       data-avatar-stage
     >
       <Canvas
@@ -353,7 +346,7 @@ export default function AvatarCanvas({
         <CameraRig />
         <Suspense fallback={null}>
           <GlbErrorBoundary onError={onMissing}>
-            <AvatarModel interaction={interaction} />
+            <AvatarModel interaction={interaction} onReady={onReady} />
           </GlbErrorBoundary>
         </Suspense>
       </Canvas>

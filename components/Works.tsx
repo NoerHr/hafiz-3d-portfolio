@@ -36,7 +36,7 @@ export default function Works() {
         />
 
         <article
-          data-reveal="wipe"
+          data-reveal="rise"
           className="mt-12 grid overflow-hidden border border-line bg-canvas lg:grid-cols-12"
         >
           <div className="p-6 sm:p-8 lg:col-span-5 lg:p-10">
@@ -72,16 +72,16 @@ export default function Works() {
           <div className="relative min-h-[24rem] overflow-hidden bg-pine p-6 text-paper sm:p-8 lg:col-span-7 lg:p-10">
             <div data-parallax="12" className="relative">
               <p className="eyebrow text-[#f0a37f]">Purchase request ledger</p>
-              <div className="mt-10 grid gap-3 sm:grid-cols-5">
+              <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {FLOW.map((step, index) => (
                   <div
                     key={step}
-                    className={`min-w-0 border p-3 ${index === FLOW.length - 1 ? "border-accent bg-accent text-on-accent" : "border-paper/25 bg-paper/[0.06]"}`}
+                    className={`min-w-0 border p-3 ${index === FLOW.length - 1 ? "col-span-2 border-accent bg-accent text-on-accent sm:col-span-1" : "border-paper/25 bg-paper/[0.06]"}`}
                   >
                     <p className="text-xs font-extrabold opacity-70">
                       {String(index + 1).padStart(2, "0")}
                     </p>
-                    <p className="mt-8 break-words font-display text-xl font-semibold leading-tight">
+                    <p className="mt-8 whitespace-nowrap font-display text-[clamp(1rem,4.8vw,1.125rem)] font-semibold leading-none tracking-[-0.025em] sm:text-[clamp(0.95rem,1.35vw,1.25rem)]">
                       {step}
                     </p>
                   </div>

@@ -46,29 +46,33 @@ export default function Nav() {
 
   useEffect(() => {
     setSoundOnState(!isMuted());
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
 
-    const ratios = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        });
-        const visible = [...ratios.entries()].sort((a, b) => b[1] - a[1])[0];
-        if (visible && visible[1] > 0) setActive(visible[0]);
-      },
-      { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.2, 0.5] },
-    );
-    ["top", ...LINKS.map((link) => link.id)].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    const update = () => {
+      setScrolled(window.scrollY > 24);
 
+      const ids = ["top", ...LINKS.map((link) => link.id)];
+      const marker = window.scrollY + window.innerHeight * 0.38;
+      let current = "top";
+
+      ids.forEach((id) => {
+        const element = document.getElementById(id);
+        if (!element) return;
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) current = id;
+      });
+
+      const nearBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 4;
+      setActive(nearBottom ? "contact" : current);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, []);
 
@@ -84,6 +88,7 @@ export default function Nav() {
 
   const go = (id: string) => {
     setOpen(false);
+    setActive(id);
     scrollToSection(id);
   };
 

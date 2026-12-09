@@ -8,15 +8,17 @@ import HeroStandin from "@/components/hero/HeroStandin";
 
 const AvatarCanvas = dynamic(
   () => import("@/components/hero/AvatarCanvas"),
-  { ssr: false, loading: () => <div className="h-[25rem] w-full lg:h-[38rem]" aria-hidden /> },
+  { ssr: false, loading: () => <div className="h-full w-full" aria-hidden /> },
 );
 
 export default function Hero() {
   const { t } = useLang();
   const [glbMissing, setGlbMissing] = useState(false);
+  const [portraitReady, setPortraitReady] = useState(false);
   const [contextIndex, setContextIndex] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const onMissing = useCallback(() => setGlbMissing(true), []);
+  const onReady = useCallback(() => setPortraitReady(true), []);
   const contexts = [
     t.heroContext1,
     t.heroContext2,
@@ -125,10 +127,41 @@ export default function Hero() {
               >
                 <span>Portrait / 3D</span><span aria-hidden>·</span><span>Bekasi</span>
               </div>
-              {!glbMissing && (
-                <AvatarCanvas onMissing={onMissing} onReact={onReact} />
-              )}
-              {glbMissing && <HeroStandin onReact={onReact} />}
+              <div
+                className="relative h-[25rem] w-full lg:h-[38rem]"
+                data-portrait-state={
+                  glbMissing ? "fallback" : portraitReady ? "ready" : "loading"
+                }
+              >
+                {!glbMissing && (
+                  <AvatarCanvas
+                    onMissing={onMissing}
+                    onReact={onReact}
+                    onReady={onReady}
+                  />
+                )}
+                <div
+                  className={`absolute inset-0 transition-opacity duration-500 ${
+                    portraitReady && !glbMissing
+                      ? "pointer-events-none opacity-0"
+                      : "opacity-100"
+                  }`}
+                  aria-hidden={portraitReady && !glbMissing}
+                >
+                  <HeroStandin
+                    onReact={onReact}
+                    interactive={glbMissing}
+                  />
+                </div>
+                {!portraitReady && !glbMissing && (
+                  <p
+                    role="status"
+                    className="absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-sm bg-paper/85 px-2.5 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-pine"
+                  >
+                    {t.heroLoading}
+                  </p>
+                )}
+              </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#102f2a]/88 via-[#102f2a]/45 to-transparent px-6 pb-5 pt-16 text-[#f3efe4]">
                 <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-[#f0a37f]">
                   {t.heroContextLabel}

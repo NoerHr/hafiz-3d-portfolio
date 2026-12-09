@@ -49,7 +49,7 @@ export default function Footer() {
               <span className="eyebrow text-accent-strong">
                 {String(index + 1).padStart(2, "0")} / {contact.label}
               </span>
-              <span className="break-all font-display text-[1.65rem] font-semibold sm:text-3xl leading-tight">
+              <span className="whitespace-nowrap font-display text-[clamp(1.15rem,5.4vw,1.875rem)] font-semibold leading-tight tracking-[-0.03em]">
                 {contact.value}
               </span>
               <span className="text-sm font-extrabold text-muted">

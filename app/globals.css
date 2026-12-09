@@ -10,7 +10,7 @@
   --color-muted: #5c6862;
   --color-pine: #17453d;
   --color-pine-deep: #102f2a;
-  --color-accent: #c85024;
+  --color-accent: #b7471f;
   --color-accent-strong: #a63d1c;
   --color-on-accent: #fffaf0;
   --color-line: rgb(23 32 29 / 0.16);
@@ -235,11 +235,9 @@ button:disabled {
 
 @keyframes portrait-enter {
   from {
-    clip-path: inset(100% 0 0 0 round 999px 999px 1.5rem 1.5rem);
-    transform: translateY(2rem);
+    transform: translateY(1rem);
   }
   to {
-    clip-path: inset(0 0 0 0 round 999px 999px 1.5rem 1.5rem);
     transform: translateY(0);
   }
 }

@@ -25,16 +25,16 @@ export default function Home() {
       return;
     }
 
+    gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({ lerp: 0.09 });
     setLenis(lenis);
+    lenis.on("scroll", ScrollTrigger.update);
     let raf = 0;
     const loop = (time: number) => {
       lenis.raf(time);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-
-    gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
         const kind = el.dataset.reveal;

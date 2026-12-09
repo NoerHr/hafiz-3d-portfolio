@@ -35,6 +35,7 @@ const en = {
   heroContext3: "Data operations",
   heroContext4: "Interface design",
   heroStandinAlt: "Portrait of Hafiz Nur Rizki",
+  heroLoading: "Loading 3D portrait",
   heroGlbNote:
     "The 3D portrait could not load, so the photo version is shown with the same drag and tap interaction.",
   aboutHeading: "A builder who can read the operation",
@@ -148,6 +149,7 @@ const id: Dict = {
   heroContext3: "Operasional data",
   heroContext4: "Desain antarmuka",
   heroStandinAlt: "Potret Hafiz Nur Rizki",
+  heroLoading: "Memuat portrait 3D",
   heroGlbNote:
     "Portrait 3D gagal dimuat, jadi versi foto ditampilkan dengan interaksi seret dan ketuk yang sama.",
   aboutHeading: "Builder yang bisa membaca operasional",

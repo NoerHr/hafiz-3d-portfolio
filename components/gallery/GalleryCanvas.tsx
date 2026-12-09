@@ -32,9 +32,7 @@ export default function GalleryCanvas({
   const [tabVisible, setTabVisible] = useState(true);
   const [hovered, setHovered] = useState(-1);
   const [dragging, setDragging] = useState(false);
-  const [noWebgl] = useState(
-    () => typeof window !== "undefined" && !webglAvailable(),
-  );
+  const [noWebgl, setNoWebgl] = useState(false);
   const shared = useRef<GalleryShared>({
     target: 0,
     velocity: 0,
@@ -44,6 +42,10 @@ export default function GalleryCanvas({
   });
   const apiRef = useRef<GalleryApi | null>(null);
   const drag = useRef<{ x: number; lastX: number; lastT: number } | null>(null);
+
+  useEffect(() => {
+    setNoWebgl(!webglAvailable());
+  }, []);
 
   useEffect(() => {
     const element = wrapRef.current;

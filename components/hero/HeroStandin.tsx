@@ -4,7 +4,13 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { useLang } from "@/components/LangProvider";
 
-export default function HeroStandin({ onReact }: { onReact: () => void }) {
+export default function HeroStandin({
+  onReact,
+  interactive = true,
+}: {
+  onReact?: () => void;
+  interactive?: boolean;
+}) {
   const { t } = useLang();
   const [transform, setTransform] = useState("rotateY(0deg) rotateX(0deg)");
   const [nodding, setNodding] = useState(false);
@@ -23,7 +29,7 @@ export default function HeroStandin({ onReact }: { onReact: () => void }) {
 
   const react = () => {
     setNodding(true);
-    onReact();
+    onReact?.();
     window.setTimeout(() => setNodding(false), 520);
   };
 
@@ -34,11 +40,30 @@ export default function HeroStandin({ onReact }: { onReact: () => void }) {
     apply(dragYaw.current + x * 7, -y * 3);
   };
 
+  if (!interactive) {
+    return (
+      <div aria-hidden className="relative block h-full w-full select-none">
+        <span className="absolute inset-x-4 bottom-0 top-8 block">
+          <Image
+            src="/face-standin.webp"
+            alt=""
+            width={974}
+            height={1024}
+            priority
+            fetchPriority="high"
+            unoptimized
+            className="h-full w-full object-contain object-bottom"
+          />
+        </span>
+      </div>
+    );
+  }
+
   return (
     <button
       type="button"
       aria-label={`${t.heroAvatarLabel}. ${t.heroAvatarHint}`}
-      className="relative block h-[25rem] w-full touch-pan-y select-none lg:h-[38rem]"
+      className="relative block h-full w-full touch-pan-y select-none"
       data-avatar-stage
       onPointerEnter={updateTilt}
       onPointerMove={(event) => {
@@ -109,6 +134,8 @@ export default function HeroStandin({ onReact }: { onReact: () => void }) {
           width={974}
           height={1024}
           priority
+          fetchPriority="high"
+          unoptimized
           className={`h-full w-full object-contain object-bottom transition-transform duration-500 ${
             nodding ? "translate-y-2 scale-[1.012]" : ""
           }`}
