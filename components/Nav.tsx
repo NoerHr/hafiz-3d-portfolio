@@ -12,32 +12,14 @@ import {
 import { scrollToSection } from "@/lib/scroll";
 
 const LINKS = [
-  { id: "about", key: "navAbout" },
-  { id: "works", key: "navWorks" },
-  { id: "playground", key: "navPlayground" },
-  { id: "chat", key: "navChat" },
-  { id: "contact", key: "navContact" },
+  { id: "about", key: "navAbout", index: "01" },
+  { id: "works", key: "navWorks", index: "02" },
+  { id: "playground", key: "navPlayground", index: "03" },
+  { id: "chat", key: "navChat", index: "04" },
+  { id: "contact", key: "navContact", index: "05" },
 ] as const;
 
-/**
- * Nav — dark, always (7 Des 2026, hafiz: the white bar was the ugliest
- * part of the redesign). The header is NOT themed: it hardcodes the
- * hero's flat #0B0B0F so it blends with the dark hero in BOTH themes
- * (the old version used theme tokens — bg-ground/text-offwhite — which
- * flip to off-white/navy in light mode and produced the white bar).
- * Slim (64px) ala Blocksy Persona: logo left, 13px links, one red CTA
- * pill right. No emoji anywhere — minimal inline SVG icons (stroke,
- * currentColor). Sound / theme / language features are unchanged,
- * only restyled. Mobile menu is dark too.
- */
-
-function Icon({
-  d,
-  label,
-}: {
-  d: React.ReactNode;
-  label?: string;
-}) {
+function Icon({ children }: { children: React.ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -47,9 +29,9 @@ function Icon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className="h-5 w-5"
-      aria-hidden={label ? undefined : true}
+      aria-hidden
     >
-      {d}
+      {children}
     </svg>
   );
 }
@@ -58,23 +40,45 @@ export default function Nav() {
   const { lang, t, setLang } = useLang();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
-
-  // Sound: shared mute state with the game (gameAudio.ts, same
-  // localStorage key "hafiz-3d-portfolio:game-muted"). Starts muted
-  // (SPEC.md §9: default off on mobile). Synced in an effect so the
-  // server render never mismatches the stored value on hydration.
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("top");
   const [soundOn, setSoundOnState] = useState(false);
+
   useEffect(() => {
     setSoundOnState(!isMuted());
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const ratios = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+        const visible = [...ratios.entries()].sort((a, b) => b[1] - a[1])[0];
+        if (visible && visible[1] > 0) setActive(visible[0]);
+      },
+      { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.2, 0.5] },
+    );
+    ["top", ...LINKS.map((link) => link.id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
   }, []);
 
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOnState(next);
-    setMuted(!next); // also stops the game engine hum when muting
+    setMuted(!next);
     if (next) {
-      ensureAudio(); // user gesture — unlocks the AudioContext
-      blip(); // soft confirmation blip (SPEC.md §9)
+      ensureAudio();
+      blip();
     }
   };
 
@@ -83,40 +87,59 @@ export default function Nav() {
     scrollToSection(id);
   };
 
-  // Dark tokens, hardcoded (never the theme variables): the header must
-  // stay #0B0B0F in both themes.
   const iconBtn =
-    "flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] text-[#f5f5f2]/85 transition-colors hover:bg-[rgba(255,255,255,0.1)] hover:text-[#f5f5f2]";
+    "flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line text-ink transition-colors hover:border-accent hover:text-accent-strong";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[rgba(255,255,255,0.1)] bg-[rgba(11,11,15,0.85)] backdrop-blur-md">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled || open
+          ? "border-b border-line bg-canvas/95 shadow-[0_10px_30px_rgb(23_32_29/0.08)] backdrop-blur"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
       <nav
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-12"
+        className="section-shell flex h-[4.5rem] items-center justify-between gap-4"
         aria-label="Main"
       >
         <button
           type="button"
           onClick={() => go("top")}
-          className="flex min-h-11 items-center gap-2"
-          aria-label="Hafiz Nur Rizki — back to top"
+          className="flex min-h-11 min-w-11 items-center gap-3 text-left"
+          aria-label="Hafiz Nur Rizki, back to top"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c8102e] font-display text-base text-[#f5f5f2]">
-            H.
+          <span className="flex h-10 w-10 items-center justify-center bg-pine font-display text-lg font-bold text-paper">
+            H
           </span>
-          <span className="font-display text-sm tracking-wide text-[#f5f5f2]">
-            HAFIZ
+          <span className="hidden leading-none sm:block">
+            <span className="block text-sm font-extrabold tracking-[0.08em]">
+              HAFIZ NUR RIZKI
+            </span>
+            <span className="mt-1 block text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
+              Product / Frontend / Operations
+            </span>
           </span>
         </button>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {LINKS.map((l) => (
+        <div className="hidden items-center gap-1 lg:flex">
+          {LINKS.map((link) => (
             <button
-              key={l.id}
+              key={link.id}
               type="button"
-              onClick={() => go(l.id)}
-              className="min-h-11 rounded-full px-3 text-[13px] font-medium text-[#f5f5f2]/85 transition-colors hover:bg-[rgba(255,255,255,0.1)] hover:text-[#f5f5f2]"
+              onClick={() => go(link.id)}
+              aria-current={active === link.id ? "true" : undefined}
+              className={`relative min-h-11 px-3 text-sm font-bold transition-colors ${
+                active === link.id ? "text-accent-strong" : "text-ink/75 hover:text-ink"
+              }`}
             >
-              {t[l.key]}
+              <span className="mr-1 text-[0.65rem] align-super">{link.index}</span>
+              {t[link.key]}
+              <span
+                aria-hidden
+                className={`absolute inset-x-3 bottom-1 h-0.5 origin-left bg-accent transition-transform duration-300 ${
+                  active === link.id ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
             </button>
           ))}
         </div>
@@ -127,121 +150,93 @@ export default function Nav() {
             onClick={toggleSound}
             aria-pressed={soundOn}
             aria-label={`${t.soundLabel} (${soundOn ? "on" : t.soundOffNote})`}
-            title={`${t.soundLabel} — ${t.soundOffNote}`}
+            title={`${t.soundLabel}: ${soundOn ? "on" : t.soundOffNote}`}
             className={iconBtn}
           >
             {soundOn ? (
-              <Icon
-                d={
-                  <>
-                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                  </>
-                }
-              />
+              <Icon>
+                <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+              </Icon>
             ) : (
-              <Icon
-                d={
-                  <>
-                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-                    <line x1="22" x2="16" y1="9" y2="15" />
-                    <line x1="16" x2="22" y1="9" y2="15" />
-                  </>
-                }
-              />
+              <Icon>
+                <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                <path d="m22 9-6 6M16 9l6 6" />
+              </Icon>
             )}
           </button>
           <button
             type="button"
             onClick={toggleTheme}
-            aria-pressed={theme === "light"}
+            aria-pressed={theme === "dark"}
             aria-label={`${t.themeLabel}: ${theme === "dark" ? t.themeDark : t.themeLight}`}
-            title={`${t.themeLabel} — ${theme === "dark" ? t.themeLight : t.themeDark}`}
+            title={`${t.themeLabel}: ${theme === "dark" ? t.themeLight : t.themeDark}`}
             className={iconBtn}
           >
             {theme === "dark" ? (
-              <Icon
-                d={
-                  <>
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2" />
-                    <path d="M12 20v2" />
-                    <path d="m4.93 4.93 1.41 1.41" />
-                    <path d="m17.66 17.66 1.41 1.41" />
-                    <path d="M2 12h2" />
-                    <path d="M20 12h2" />
-                    <path d="m6.34 17.66-1.41 1.41" />
-                    <path d="m19.07 4.93-1.41 1.41" />
-                  </>
-                }
-              />
+              <Icon>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" />
+              </Icon>
             ) : (
-              <Icon
-                d={<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />}
-              />
+              <Icon>
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </Icon>
             )}
           </button>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "id" : "en")}
             aria-label={`${t.langLabel}: ${lang === "en" ? "English" : "Bahasa Indonesia"}`}
-            className="flex min-h-11 items-center rounded-full border border-[rgba(255,255,255,0.15)] px-3 text-sm font-semibold text-[#f5f5f2] transition-colors hover:bg-[rgba(255,255,255,0.1)]"
+            className="flex min-h-11 items-center rounded-md border border-line px-3 text-sm font-extrabold transition-colors hover:border-accent hover:text-accent-strong"
           >
-            {lang === "en" ? "EN · ID" : "ID · EN"}
+            {lang === "en" ? "EN / ID" : "ID / EN"}
           </button>
           <button
             type="button"
             onClick={() => go("chat")}
-            className="hidden min-h-11 items-center rounded-full bg-[#c8102e] px-5 text-sm font-bold text-white transition-transform hover:scale-[1.03] md:flex"
+            className="btn-primary hidden min-h-11 px-4 lg:inline-flex"
           >
             {t.heroCtaChat}
           </button>
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-label={open ? t.navCloseMenu : t.navMenu}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] text-[#f5f5f2] md:hidden"
+            className={`${iconBtn} lg:hidden`}
           >
             {open ? (
-              <Icon
-                d={
-                  <>
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </>
-                }
-              />
+              <Icon><path d="M18 6 6 18M6 6l12 12" /></Icon>
             ) : (
-              <Icon
-                d={
-                  <>
-                    <line x1="4" x2="20" y1="6" y2="6" />
-                    <line x1="4" x2="20" y1="12" y2="12" />
-                    <line x1="4" x2="20" y1="18" y2="18" />
-                  </>
-                }
-              />
+              <Icon><path d="M4 7h16M4 12h16M4 17h16" /></Icon>
             )}
           </button>
         </div>
       </nav>
 
-      {open && (
-        <div className="border-t border-[rgba(255,255,255,0.1)] bg-[#0b0b0f] px-6 py-2 md:hidden">
-          {LINKS.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => go(l.id)}
-              className="block w-full rounded-lg px-3 py-3 text-left text-base font-medium text-[#f5f5f2] hover:bg-[rgba(255,255,255,0.1)]"
-            >
-              {t[l.key]}
-            </button>
-          ))}
+      <div
+        className={`grid overflow-hidden border-line bg-canvas transition-[grid-template-rows,border-color] duration-300 lg:hidden ${
+          open ? "grid-rows-[1fr] border-t" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="min-h-0">
+          <div className="section-shell py-3">
+            {LINKS.map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => go(link.id)}
+                className="flex min-h-12 w-full items-center justify-between border-b border-line py-3 text-left text-base font-bold last:border-b-0"
+              >
+                <span>{t[link.key]}</span>
+                <span className="text-xs text-accent-strong">{link.index}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

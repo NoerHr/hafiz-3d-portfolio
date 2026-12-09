@@ -2,105 +2,167 @@
 
 import { useState } from "react";
 import { useLang } from "@/components/LangProvider";
+import SectionHeading from "@/components/SectionHeading";
 import { projects } from "@/content/projects";
 import GalleryCanvas from "@/components/gallery/GalleryCanvas";
 import CaseStudyModal from "@/components/CaseStudyModal";
 
+const FLOW = ["Draft", "Approved", "ACC FD", "Order", "Done"];
+
 export default function Works() {
   const { t } = useLang();
   const [openId, setOpenId] = useState<string | null>(null);
-  const open = projects.find((p) => p.id === openId) ?? null;
+  const open = projects.find((project) => project.id === openId) ?? null;
+  const featured = projects[0];
+  const rest = projects.slice(1);
 
   return (
-    <section id="works" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
-      <div className="mx-auto max-w-7xl">
-        <div
-          data-reveal
-          className="flex items-end justify-between gap-4 border-b border-white/10 pb-6"
-        >
-          <h2 className="font-display text-3xl text-offwhite sm:text-4xl">
-            <span className="mr-3 font-mono text-sm font-bold text-spider">
-              02
-            </span>
-            {t.worksHeading}
-          </h2>
-          <a
-            href="https://github.com/NoerHr?tab=repositories"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden shrink-0 text-sm font-semibold text-spider hover:underline sm:block"
-          >
-            {t.worksViewAll} ↗
-          </a>
-        </div>
-        <p data-reveal className="mt-4 max-w-3xl text-base text-offwhite/85">
-          {t.worksSub}
-        </p>
-
-        {/* 3D curved gallery (Phase 2) — the 2D grid below stays as the
-            full fallback: same projects, same case-study modal, usable
-            without WebGL and on phones. */}
-        <GalleryCanvas onSelect={(p) => setOpenId(p.id)} />
-
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p) => (
-            <article
-              key={p.id}
-              data-reveal
-              className="relative flex flex-col rounded-3xl border border-white/10 bg-navy-card p-6 transition-colors hover:border-amber/60"
+    <section id="works" className="bg-surface py-24 lg:py-36">
+      <div className="section-shell">
+        <SectionHeading
+          index="02 / Works"
+          title={t.worksHeading}
+          intro={t.worksSub}
+          action={
+            <a
+              href="https://github.com/NoerHr?tab=repositories"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
             >
+              {t.worksViewAll}
+            </a>
+          }
+        />
+
+        <article
+          data-reveal="wipe"
+          className="mt-12 grid overflow-hidden border border-line bg-canvas lg:grid-cols-12"
+        >
+          <div className="p-6 sm:p-8 lg:col-span-5 lg:p-10">
+            <p className="eyebrow text-accent-strong">{t.worksFeatured} / 01</p>
+            <h3 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em]">
+              {featured.title}
+            </h3>
+            <p className="mt-5 text-lg leading-relaxed text-muted">
+              {featured.tagline}
+            </p>
+            <p className="mt-5 leading-relaxed text-ink/80">
+              {featured.caseStudy.problem}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => setOpenId(p.id)}
-                aria-label={`${t.worksOpen}: ${p.title}`}
-                className="absolute inset-0 rounded-3xl"
-              />
-              <h3 className="font-display text-xl text-offwhite">{p.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                {p.tagline}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {p.stack.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-offwhite/85"
+                onClick={() => setOpenId(featured.id)}
+                className="btn-primary"
+              >
+                {t.worksCaseStudy}
+              </button>
+              <a
+                href={featured.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                {featured.linkLabel}
+              </a>
+            </div>
+          </div>
+
+          <div className="relative min-h-[24rem] overflow-hidden bg-pine p-6 text-paper sm:p-8 lg:col-span-7 lg:p-10">
+            <div data-parallax="12" className="relative">
+              <p className="eyebrow text-[#f0a37f]">Purchase request ledger</p>
+              <div className="mt-10 grid gap-3 sm:grid-cols-5">
+                {FLOW.map((step, index) => (
+                  <div
+                    key={step}
+                    className={`min-w-0 border p-3 ${index === FLOW.length - 1 ? "border-accent bg-accent text-on-accent" : "border-paper/25 bg-paper/[0.06]"}`}
                   >
-                    {s}
+                    <p className="text-xs font-extrabold opacity-70">
+                      {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <p className="mt-8 break-words font-display text-xl font-semibold leading-tight">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-10 grid gap-6 border-t border-paper/25 pt-6 sm:grid-cols-3">
+                <div>
+                  <p className="font-display text-4xl font-semibold">8</p>
+                  <p className="mt-1 text-sm font-bold text-paper/75">access roles</p>
+                </div>
+                <div>
+                  <p className="font-display text-4xl font-semibold">Code 128</p>
+                  <p className="mt-1 text-sm font-bold text-paper/75">barcode labels</p>
+                </div>
+                <div>
+                  <p className="font-display text-4xl font-semibold">QR</p>
+                  <p className="mt-1 text-sm font-bold text-paper/75">warehouse labels</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <GalleryCanvas onSelect={(project) => setOpenId(project.id)} />
+
+        <div className="mt-16 flex items-end justify-between gap-6">
+          <h3 data-reveal="wipe" className="font-display text-4xl font-semibold">
+            {t.worksIndex}
+          </h3>
+          <p data-reveal="row" className="hidden text-sm font-bold text-muted sm:block">
+            02 to 07
+          </p>
+        </div>
+
+        <div className="mt-6 border-t border-line">
+          {rest.map((project, index) => (
+            <article
+              key={project.id}
+              data-reveal="row"
+              data-delay={Math.min(index * 0.04, 0.16)}
+              className="project-row grid gap-4 border-b border-line px-2 py-6 sm:px-4 lg:grid-cols-12 lg:items-center"
+            >
+              <p className="font-display text-2xl font-semibold text-accent-strong lg:col-span-1">
+                {String(index + 2).padStart(2, "0")}
+              </p>
+              <div className="lg:col-span-4">
+                <h4 className="font-display text-3xl font-semibold leading-tight">
+                  {project.title}
+                </h4>
+                <p className="mt-2 leading-relaxed text-muted">{project.tagline}</p>
+              </div>
+              <div className="flex flex-wrap gap-2 lg:col-span-4">
+                {project.stack.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-sm border border-line px-2 py-1 text-xs font-bold text-ink/75"
+                  >
+                    {item}
                   </span>
                 ))}
               </div>
-              <div className="relative z-10 mt-5 flex items-center justify-between">
+              <div className="flex flex-wrap items-center gap-3 lg:col-span-3 lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setOpenId(project.id)}
+                  aria-label={`${t.worksOpen}: ${project.title}`}
+                  className="btn-secondary min-h-11 px-4"
+                >
+                  {t.worksCaseStudy}
+                </button>
                 <a
-                  href={p.link}
+                  href={project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-full border border-amber/60 px-3 text-sm font-semibold text-amber-text hover:bg-amber hover:text-on-accent"
+                  className="text-link"
                 >
-                  {p.linkLabel} ↗
+                  {project.linkLabel}
                 </a>
-                <span className="text-sm font-semibold text-amber-text">
-                  {t.worksCaseStudy} →
-                </span>
               </div>
             </article>
           ))}
-
-          {/* Modeling photo — placeholder until Hafiz supplies the files */}
-          <article
-            data-reveal
-            className="flex flex-col rounded-3xl border border-dashed border-white/20 bg-transparent p-6 opacity-70"
-          >
-            <h3 className="font-display text-xl text-offwhite">
-              Modeling — Comp Card
-            </h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-              Comp card photos from the Twofold Unione application — coming
-              once Hafiz shares the files.
-            </p>
-            <span className="mt-5 inline-flex min-h-11 items-center rounded-full border border-white/20 px-3 text-sm font-semibold text-muted">
-              Photos coming soon
-            </span>
-          </article>
         </div>
       </div>
 

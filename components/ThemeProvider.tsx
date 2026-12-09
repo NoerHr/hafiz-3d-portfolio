@@ -10,13 +10,11 @@ import {
 } from "react";
 
 /**
- * Day/night theme (SPEC.md §9). Dark is the brand default; light is an
- * off-white / navy reading theme. The choice persists in localStorage;
- * with no saved choice the OS `prefers-color-scheme` decides the first
- * visit. The theme lives on <html data-theme="…"> and the CSS variables
+ * Day/night theme (SPEC.md §9). Warm paper is the brand default because the portfolio is an
+ * editorial dossier; dark is the ink version of the same system. The
+ * choice persists in localStorage. The theme lives on <html data-theme="…"> and the CSS variables
  * in globals.css do the actual switching — this provider only owns the
- * state + the toggle. R3F scenes (hero / gallery / game) are wrapped in
- * `.dark-scene` and keep the dark tokens in both themes.
+ * state + the toggle. The portrait and game keep their own pine stage in both themes.
  */
 export type Theme = "dark" | "light";
 
@@ -28,12 +26,12 @@ type ThemeCtx = {
 };
 
 const Ctx = createContext<ThemeCtx>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("light");
 
   // The blocking init script (ThemeInitScript, rendered first in <body>)
   // already set data-theme before paint — pick it up so React state
@@ -54,7 +52,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Keep the mobile browser chrome in sync with the theme.
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", t === "light" ? "#f9f7f2" : "#0a1829");
+      meta.setAttribute("content", t === "light" ? "#f3efe4" : "#111713");
     }
   }, []);
 
@@ -72,14 +70,13 @@ export function useTheme() {
 
 /**
  * Blocking init script — must run before first paint so the page never
- * flashes the wrong theme. Reads the saved choice, falls back to the OS
- * preference only when nothing is saved.
+ * flashes the wrong theme. Reads the saved choice and otherwise uses the paper theme.
  */
 export function ThemeInitScript() {
   return (
     <script
       dangerouslySetInnerHTML={{
-        __html: `(function(){try{var t=localStorage.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+        __html: `(function(){try{var t=localStorage.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark'){t='light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
       }}
     />
   );

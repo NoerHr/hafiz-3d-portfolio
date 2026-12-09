@@ -2,7 +2,7 @@ import type { MutableRefObject } from "react";
 import { projects } from "@/content/projects";
 
 /**
- * Phase 3 — Web-Swing Circuit world constants (SPEC.md §7).
+ * Phase 3 — Project Plaza world constants.
  * Single source of truth shared by GameScene (3D) and GameCanvas (HUD/UI),
  * so positions, triggers and physics numbers can never drift apart.
  */
@@ -36,7 +36,7 @@ export const START_HEADING = Math.PI; // forward = (sin φ, cos φ) → -z
 // ---- Project stands ----------------------------------------------------------
 // 5 stands on a ~14 m radius, spaced 72° apart, offset so none sits on the
 // north gate path. Each stand opens the same case-study modal as the Works
-// gallery. Trigger 2.2 m (SPEC §7.2); collision circle 1.1 m so the kart
+// gallery. Trigger 2.2 m ; collision circle 1.1 m so the kart
 // can always reach the trigger before touching the stand.
 
 export const STAND_TRIGGER = 2.2;
@@ -68,12 +68,12 @@ export const STANDS: Stand[] = STAND_ANGLES.map((a, i) => {
   };
 });
 
-// ---- Webs (easter-egg achievements, SPEC §7.2 + §9) --------------------------
+// ---- Checkpoints ------------------------------------------------------------
 // 5 fixed spots, spread across the plaza, clear of the stands and the start.
 
-export const WEB_TRIGGER = 1.6;
+export const CHECKPOINT_TRIGGER = 1.6;
 
-export const WEBS: { x: number; z: number }[] = [
+export const CHECKPOINTS: { x: number; z: number }[] = [
   { x: -8, z: -6 },
   { x: 4, z: -12 },
   { x: -12, z: 8 },
@@ -103,7 +103,7 @@ export type GameInput = {
 
 export type HudState = {
   speedKmh: number;
-  webs: number;
+  checkpoints: number;
   /** seconds since first movement; 0 = not started */
   time: number;
   best: number | null;
@@ -115,8 +115,8 @@ export type HudState = {
 export type GameInputRef = MutableRefObject<GameInput>;
 export type HudRef = MutableRefObject<HudState>;
 
-/** localStorage keys — best time + mute only, no server (SPEC §7.6.7). */
-export const BEST_KEY = "hafiz-3d-portfolio:web-swing-best";
+/** localStorage keys — best time + mute only, no server . */
+export const BEST_KEY = "hafiz-3d-portfolio:project-plaza-best";
 export const MUTE_KEY = "hafiz-3d-portfolio:game-muted";
 
 export function formatTime(s: number): string {

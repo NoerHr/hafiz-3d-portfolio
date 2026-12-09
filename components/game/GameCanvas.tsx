@@ -8,7 +8,7 @@ import CaseStudyModal from "@/components/CaseStudyModal";
 import GameScene from "@/components/game/GameScene";
 import {
   BEST_KEY,
-  WEBS,
+  CHECKPOINTS,
   formatTime,
   type GameInput,
   type HudState,
@@ -21,7 +21,7 @@ import {
 } from "@/components/game/gameAudio";
 
 /**
- * Phase 3 — Web-Swing Circuit shell (SPEC.md §7).
+ * Phase 3 — Project Plaza shell.
  *
  * Owns everything DOM: HUD, keyboard, touch joystick, toasts, the
  * case-study modal (shared with Works) and the Contact-gate dialog.
@@ -60,7 +60,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
   });
   const hud = useRef<HudState>({
     speedKmh: 0,
-    webs: 0,
+    checkpoints: 0,
     time: 0,
     best: null,
     boosting: false,
@@ -103,7 +103,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     setJoy({ x: 0, y: 0 });
   }, []);
 
-  // Best time: localStorage only (SPEC §7.6.7).
+  // Best time: localStorage only .
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(BEST_KEY);
@@ -154,16 +154,16 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     [resetInput],
   );
 
-  const onWeb = useCallback(
+  const onCheckpoint = useCallback(
     (_index: number, total: number) => {
-      if (total < WEBS.length) {
-        showToast(`${t.gameWebFound} ${total}/${WEBS.length}`);
+      if (total < CHECKPOINTS.length) {
+        showToast(`${t.gameCheckpointFound} ${total}/${CHECKPOINTS.length}`);
       }
     },
-    [showToast, t.gameWebFound],
+    [showToast, t.gameCheckpointFound],
   );
 
-  const onAllWebs = useCallback(
+  const onAllCheckpoints = useCallback(
     (elapsed: number) => {
       const prev = hud.current.best;
       if (prev === null || elapsed < prev) {
@@ -173,12 +173,12 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
         } catch {
           /* ignore */
         }
-        showToast(`${t.gameAllWebs} ${t.gameNewBest} ${formatTime(elapsed)}`);
+        showToast(`${t.gameAllCheckpoints} ${t.gameNewBest} ${formatTime(elapsed)}`);
       } else {
-        showToast(`${t.gameAllWebs} ${formatTime(elapsed)}`);
+        showToast(`${t.gameAllCheckpoints} ${formatTime(elapsed)}`);
       }
     },
-    [showToast, t.gameAllWebs, t.gameNewBest],
+    [showToast, t.gameAllCheckpoints, t.gameNewBest],
   );
 
   const onGate = useCallback(() => {
@@ -273,7 +273,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     gateArmed.current = true;
     hud.current = {
       speedKmh: 0,
-      webs: 0,
+      checkpoints: 0,
       time: 0,
       best: hud.current.best,
       boosting: false,
@@ -281,7 +281,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
       started: false,
     };
     setHudView({ ...hud.current });
-    setRunKey((k) => k + 1); // remount the scene → fresh kart/webs/timer
+    setRunKey((k) => k + 1); // remount the scene for a fresh run
   };
 
   const toggleMute = () => {
@@ -306,17 +306,17 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
   return (
     <div
       ref={wrapRef}
-      className="dark-scene relative h-[520px] overflow-hidden rounded-3xl border border-white/10 bg-navy-deep sm:h-[560px]"
+      className="relative h-[32.5rem] overflow-hidden border border-paper/25 bg-pine-deep sm:h-[35rem]"
       role="region"
       aria-label={t.playgroundHeading}
     >
       {noWebgl ? (
         <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-          <p className="max-w-md text-base text-muted">{t.gameNoWebgl}</p>
+          <p className="max-w-md text-base font-bold text-paper">{t.gameNoWebgl}</p>
           <button
             type="button"
             onClick={onExit}
-            className="flex min-h-12 items-center rounded-full bg-amber px-6 text-base font-bold text-on-accent"
+            className="btn-primary min-h-12 px-6"
           >
             {t.gameExit}
           </button>
@@ -331,30 +331,30 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               active={active}
               gateArmed={gateArmed}
               onStand={onStand}
-              onWeb={onWeb}
-              onAllWebs={onAllWebs}
+              onCheckpoint={onCheckpoint}
+              onAllCheckpoints={onAllCheckpoints}
               onGate={onGate}
             />
           </div>
 
-          {/* HUD — top left: speed / webs / time / best */}
+          {/* HUD — top left: speed / checkpoints / time / best */}
           <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
-            <span className="rounded-full bg-navy-deep/80 px-3 py-2 text-sm font-bold text-offwhite">
+            <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
               {hudView.speedKmh} km/h
             </span>
-            <span className="rounded-full bg-navy-deep/80 px-3 py-2 text-sm font-bold text-offwhite">
-              🕸 {hudView.webs}/{WEBS.length}
+            <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+              Checkpoints {hudView.checkpoints}/{CHECKPOINTS.length}
             </span>
-            <span className="rounded-full bg-navy-deep/80 px-3 py-2 text-sm font-bold text-offwhite">
-              ⏱ {formatTime(hudView.time)}
+            <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+              Time {formatTime(hudView.time)}
             </span>
             {hudView.best !== null && (
-              <span className="rounded-full bg-navy-deep/80 px-3 py-2 text-sm font-bold text-amber-text">
-                ★ {formatTime(hudView.best)}
+              <span className="rounded-md border border-accent bg-pine-deep/88 px-3 py-2 text-sm font-bold text-[#f0a37f]">
+                Best {formatTime(hudView.best)}
               </span>
             )}
             {hudView.boosting && (
-              <span className="rounded-full bg-brand-red px-3 py-2 text-sm font-bold text-on-brand">
+              <span className="rounded-md bg-accent px-3 py-2 text-sm font-bold text-on-accent">
                 BOOST!
               </span>
             )}
@@ -367,16 +367,16 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               onClick={toggleMute}
               aria-label={muted ? t.gameUnmute : t.gameMute}
               title={muted ? t.gameUnmute : t.gameMute}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-navy-deep/80 text-lg text-offwhite hover:bg-white/10"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/88 text-lg text-paper transition-colors hover:bg-accent hover:text-on-accent"
             >
-              {muted ? "🔇" : "🔊"}
+              {muted ? "Off" : "On"}
             </button>
             <button
               type="button"
               onClick={restart}
               aria-label={t.gameRestart}
               title={t.gameRestart}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-navy-deep/80 text-lg text-offwhite hover:bg-white/10"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/88 text-lg text-paper transition-colors hover:bg-accent hover:text-on-accent"
             >
               ↺
             </button>
@@ -385,7 +385,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               onClick={onExit}
               aria-label={t.gameExit}
               title={t.gameExit}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-navy-deep/80 text-lg text-offwhite hover:bg-white/10"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/88 text-lg text-paper transition-colors hover:bg-accent hover:text-on-accent"
             >
               ✕
             </button>
@@ -393,7 +393,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
 
           {/* Start hint — until the first throttle input */}
           {!hudView.started && !toast && (
-            <p className="pointer-events-none absolute bottom-24 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-full bg-navy-deep/80 px-4 py-2 text-center text-sm text-offwhite/90">
+            <p className="pointer-events-none absolute bottom-24 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-md border border-paper/25 bg-pine-deep/88 px-4 py-2 text-center text-sm font-bold text-paper">
               {t.gameStartHint}
             </p>
           )}
@@ -402,7 +402,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           {toast && (
             <p
               key={toast.id}
-              className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber px-4 py-2 text-sm font-bold text-on-accent"
+              className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-md bg-accent px-4 py-2 text-sm font-bold text-on-accent"
             >
               {toast.msg}
             </p>
@@ -414,7 +414,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               ref={joyRef}
               role="application"
               aria-label={t.gameJoystickLabel}
-              className="relative flex h-32 w-32 touch-none items-center justify-center rounded-full border-2 border-white/25 bg-navy-deep/60"
+              className="relative flex h-32 w-32 touch-none items-center justify-center rounded-full border-2 border-paper/35 bg-pine-deep/70"
               onPointerDown={(e) => {
                 e.preventDefault();
                 joyPointer.current = e.pointerId;
@@ -432,12 +432,12 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               onPointerCancel={joyEnd}
             >
               <div
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-amber text-xl font-bold text-on-accent"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-xl font-bold text-on-accent"
                 style={{
                   transform: `translate(${joy.x}px, ${joy.y}px)`,
                 }}
               >
-                🕷
+                H
               </div>
             </div>
           </div>
@@ -449,7 +449,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
                 e.preventDefault();
                 input.current.hop = true;
               }}
-              className="flex min-h-14 min-w-14 items-center justify-center rounded-full border-2 border-white/25 bg-navy-deep/80 text-base font-bold text-offwhite active:bg-white/20"
+              className="flex min-h-14 min-w-14 items-center justify-center rounded-md border-2 border-paper/35 bg-pine-deep/88 text-base font-bold text-paper active:bg-paper/20"
             >
               {t.gameHop}
             </button>
@@ -460,10 +460,10 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
                 e.preventDefault();
                 input.current.boost = true;
               }}
-              className={`flex min-h-14 min-w-14 items-center justify-center rounded-full border-2 text-base font-bold active:bg-white/20 ${
+              className={`flex min-h-14 min-w-14 items-center justify-center rounded-md border-2 text-base font-bold active:bg-paper/20 ${
                 hudView.boostReady
-                  ? "border-amber bg-amber text-on-accent"
-                  : "border-white/25 bg-navy-deep/80 text-offwhite/50"
+                  ? "border-accent bg-accent text-on-accent"
+                  : "border-paper/35 bg-pine-deep/88 text-paper/55"
               }`}
             >
               {t.gameBoost}
@@ -471,7 +471,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           </div>
 
           {/* Desktop boost hint */}
-          <p className="pointer-events-none absolute bottom-4 right-4 hidden text-xs text-offwhite/60 md:block">
+          <p className="pointer-events-none absolute bottom-4 right-4 hidden text-xs font-bold text-paper/75 md:block">
             Shift = {t.gameBoost} · Space = {t.gameHop} · R = {t.gameRestart} ·
             Esc = {t.gameExit}
           </p>
@@ -479,19 +479,17 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           {/* Contact-gate dialog */}
           {gateOpen && (
             <div
-              className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-4"
+              className="absolute inset-0 z-20 flex items-center justify-center bg-pine-deep/72 p-4"
               role="dialog"
               aria-modal="true"
               aria-label={t.gameGateTitle}
             >
-              <div className="w-full max-w-sm rounded-3xl bg-navy-card p-6 text-center shadow-2xl">
-                <p className="text-3xl" aria-hidden>
-                  🕸
-                </p>
-                <h3 className="mt-2 font-display text-2xl text-offwhite">
+              <div className="w-full max-w-sm border border-line bg-canvas p-6 text-center text-ink shadow-[0_24px_60px_rgb(16_47_42/0.35)]">
+                <p className="eyebrow text-accent-strong">Project plaza</p>
+                <h3 className="mt-2 font-display text-3xl font-semibold">
                   {t.gameGateTitle}
                 </h3>
-                <p className="mt-2 text-base leading-relaxed text-offwhite/85">
+                <p className="mt-2 text-base leading-relaxed text-muted">
                   {t.gameGateBody}
                 </p>
                 <div className="mt-5 flex flex-col gap-3">
@@ -501,14 +499,14 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
                       ensureAudio();
                       goToChat();
                     }}
-                    className="flex min-h-12 items-center justify-center rounded-full bg-amber px-6 text-base font-bold text-on-accent"
+                    className="btn-primary min-h-12 justify-center px-6"
                   >
                     {t.gameGateChat}
                   </button>
                   <button
                     type="button"
                     onClick={keepDriving}
-                    className="flex min-h-12 items-center justify-center rounded-full border-2 border-white/25 px-6 text-base font-bold text-offwhite hover:bg-white/10"
+                    className="btn-secondary min-h-12 justify-center px-6"
                   >
                     {t.gameGateKeep}
                   </button>
@@ -519,7 +517,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
         </>
       )}
 
-      {/* Case-study modal — same component as Works (SPEC §7.2) */}
+      {/* Case-study modal — same component as Works  */}
       {modalProject && (
         <CaseStudyModal
           project={modalProject}

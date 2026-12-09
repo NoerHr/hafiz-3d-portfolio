@@ -2,206 +2,114 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LangProvider";
+import SectionHeading from "@/components/SectionHeading";
 import { skills } from "@/content/skills";
 import { projects } from "@/content/projects";
 import { timeline } from "@/content/timeline";
 
-/** Short labels that fit next to SVG nodes (full name in the panel). */
-const SHORT: Record<string, string> = {
-  typescript: "TypeScript",
-  react: "React.js",
-  nextjs: "Next.js",
-  javascript: "JavaScript",
-  "data-analysis": "Data Analysis",
-  "data-validation": "Data Valid.",
-  qa: "QA",
-  excel: "Excel",
-  inventory: "Inventory",
-  warehouse: "Warehouse",
-  git: "Git",
-  github: "GitHub",
-  figma: "Figma",
-  "project-mgmt": "Proj. Mgmt",
-  "team-leadership": "Team Lead.",
-  "data-annotation": "Data Annot.",
-  "google-workspace": "Google WS",
-  frontend: "Front-End",
-};
+const GROUPS = [
+  {
+    key: "skillsGroupBuild",
+    ids: ["typescript", "react", "nextjs", "javascript", "frontend", "git", "github"],
+  },
+  {
+    key: "skillsGroupData",
+    ids: ["data-analysis", "data-validation", "qa", "excel", "data-annotation"],
+  },
+  {
+    key: "skillsGroupProduct",
+    ids: [
+      "project-mgmt",
+      "team-leadership",
+      "figma",
+      "inventory",
+      "warehouse",
+      "google-workspace",
+    ],
+  },
+] as const;
 
-/** Ring assignment: 0 = inner (core dev), 1 = data, 2 = ops & mgmt. */
-const RINGS: string[][] = [
-  ["typescript", "react", "nextjs", "javascript", "frontend", "git"],
-  [
-    "data-analysis",
-    "data-validation",
-    "qa",
-    "data-annotation",
-    "excel",
-    "google-workspace",
-  ],
-  [
-    "inventory",
-    "warehouse",
-    "project-mgmt",
-    "team-leadership",
-    "figma",
-    "github",
-  ],
-];
-
-const RADII = [92, 148, 200];
-const CX = 280;
-const CY = 280;
-
-function nodePos(ring: number, i: number) {
-  const angle = (i / 6) * Math.PI * 2 - Math.PI / 2 + ring * 0.35;
-  const r = RADII[ring];
-  return { x: CX + r * Math.cos(angle), y: CY + r * Math.sin(angle), angle };
-}
-
-function SkillWeb() {
+function SkillIndex() {
   const { t } = useLang();
-  const [selected, setSelected] = useState<string>("typescript");
-  const skill = skills.find((s) => s.id === selected) ?? skills[0];
-  const linked = projects.filter((p) => p.skills.includes(skill.id));
+  const [selected, setSelected] = useState("typescript");
+  const skill = skills.find((item) => item.id === selected) ?? skills[0];
+  const linked = projects.filter((project) => project.skills.includes(skill.id));
 
   return (
-    <div>
-      <svg
-        viewBox="0 0 560 560"
-        className="mx-auto h-auto w-full max-w-[560px]"
-        role="group"
-        aria-label={t.skillsHeading}
-      >
-        {/* Web rings */}
-        {[92, 148, 200].map((r) => (
-          <circle
-            key={r}
-            cx={CX}
-            cy={CY}
-            r={r}
-            fill="none"
-            stroke="var(--skill-line)"
-            strokeWidth="1"
-          />
-        ))}
-        {/* Spokes + chords */}
-        {RINGS.map((ring, ri) =>
-          ring.map((id, i) => {
-            const p = nodePos(ri, i);
-            const next = nodePos(ri, (i + 1) % 6);
-            return (
-              <g key={id}>
-                <line
-                  x1={CX}
-                  y1={CY}
-                  x2={p.x}
-                  y2={p.y}
-                  stroke="var(--skill-spoke)"
-                  strokeWidth="1"
-                />
-                <line
-                  x1={p.x}
-                  y1={p.y}
-                  x2={next.x}
-                  y2={next.y}
-                  stroke="var(--skill-spoke)"
-                  strokeWidth="1"
-                />
-              </g>
-            );
-          }),
-        )}
-        {/* Center */}
-        <circle cx={CX} cy={CY} r={26} fill="#c8102e" />
-        <text
-          x={CX}
-          y={CY + 4}
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="bold"
-          fill="#f9f7f2"
-        >
-          HAFIZ
-        </text>
-        {/* Nodes */}
-        {RINGS.map((ring, ri) =>
-          ring.map((id, i) => {
-            const p = nodePos(ri, i);
-            const active = id === selected;
-            const labelOutside = Math.cos(p.angle) >= 0;
-            return (
-              <g
-                key={id}
-                role="button"
-                tabIndex={0}
-                aria-pressed={active}
-                aria-label={skills.find((s) => s.id === id)?.name}
-                onClick={() => setSelected(id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelected(id);
-                  }
-                }}
-                className="cursor-pointer"
-              >
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={active ? 20 : 15}
-                  fill={active ? "var(--skill-active)" : "var(--skill-node)"}
-                  stroke={active ? "var(--skill-label)" : "var(--skill-active)"}
-                  strokeWidth="2"
-                />
-                <text
-                  x={p.x + (labelOutside ? 24 : -24)}
-                  y={p.y + 4}
-                  textAnchor={labelOutside ? "start" : "end"}
-                  fontSize="12"
-                  fontWeight={active ? "bold" : "normal"}
-                  fill={active ? "var(--skill-active)" : "var(--skill-label)"}
-                >
-                  {SHORT[id] ?? id}
-                </text>
-              </g>
-            );
-          }),
-        )}
-      </svg>
-
-      {/* Selected-skill evidence panel */}
-      <div className="mx-auto mt-2 max-w-2xl rounded-2xl border border-white/10 bg-navy-card p-5">
-        <h3 className="font-display text-lg text-amber-text">{skill.name}</h3>
-        {skill.note && <p className="mt-1 text-sm text-muted">{skill.note}</p>}
-        {linked.length > 0 && (
-          <>
-            <p className="mt-3 text-sm font-semibold text-offwhite/85">
-              {t.skillsUsedIn}:
-            </p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {linked.map((p) => (
-                <li key={p.id}>
-                  <a
-                    href={p.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-full border border-amber/60 px-3 text-sm font-medium text-amber-text transition-colors hover:bg-amber hover:text-on-accent"
+    <div className="grid gap-8 lg:grid-cols-12">
+      <div className="lg:col-span-7">
+        {GROUPS.map((group, groupIndex) => (
+          <div
+            key={group.key}
+            data-reveal="row"
+            data-delay={groupIndex * 0.06}
+            className="grid gap-3 border-t border-line py-5 sm:grid-cols-[10rem_1fr]"
+          >
+            <h4 className="eyebrow pt-3 text-accent-strong">{t[group.key]}</h4>
+            <div className="flex flex-wrap gap-2">
+              {group.ids.map((id) => {
+                const item = skills.find((candidate) => candidate.id === id);
+                if (!item) return null;
+                const active = id === selected;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelected(id)}
+                    className={`min-h-11 rounded-md border px-3 text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 ${
+                      active
+                        ? "border-pine bg-pine text-paper"
+                        : "border-line bg-surface text-ink hover:border-accent"
+                    }`}
                   >
-                    {p.title} ↗
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+                    {item.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
+
+      <aside
+        data-reveal="wipe"
+        className="bg-pine p-6 text-paper lg:col-span-5 lg:p-8"
+        aria-live="polite"
+      >
+        <p className="eyebrow text-[#f0a37f]">{t.skillsUsedIn}</p>
+        <h4 className="mt-3 font-display text-4xl font-semibold leading-none">
+          {skill.name}
+        </h4>
+        {skill.note && <p className="mt-4 leading-relaxed text-paper/80">{skill.note}</p>}
+        {linked.length > 0 ? (
+          <ul className="mt-6 divide-y divide-paper/20 border-y border-paper/20">
+            {linked.map((project) => (
+              <li key={project.id}>
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-between gap-4 py-3 font-bold transition-colors hover:text-[#f0a37f]"
+                >
+                  <span>{project.title}</span>
+                  <span className="text-xs uppercase tracking-[0.12em]">{project.linkLabel}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-6 border-y border-paper/20 py-4 text-paper/80">
+            {t.skillsGeneral}
+          </p>
+        )}
+      </aside>
     </div>
   );
 }
 
 const STATS = [
-  { value: 6, suffix: "+", key: "statsProjects" },
+  { value: 7, suffix: "", key: "statsProjects" },
   { value: 100, suffix: "+", key: "statsSessions" },
   { value: 5, suffix: "+", key: "statsSops" },
   { value: 2, suffix: "", key: "statsProducts" },
@@ -213,53 +121,50 @@ function Stats() {
   const [counts, setCounts] = useState<number[]>(STATS.map(() => 0));
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const io = new IntersectionObserver(
+    const element = ref.current;
+    if (!element) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const observer = new IntersectionObserver(
       (entries) => {
         if (!entries[0].isIntersecting) return;
-        io.disconnect();
+        observer.disconnect();
         if (reduced) {
-          setCounts(STATS.map((s) => s.value));
+          setCounts(STATS.map((stat) => stat.value));
           return;
         }
         const start = performance.now();
-        const dur = 1200;
         const tick = (now: number) => {
-          const p = Math.min(1, (now - start) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          setCounts(STATS.map((s) => Math.round(s.value * eased)));
-          if (p < 1) requestAnimationFrame(tick);
+          const progress = Math.min(1, (now - start) / 1100);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setCounts(STATS.map((stat) => Math.round(stat.value * eased)));
+          if (progress < 1) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
       },
-      { threshold: 0.3 },
+      { threshold: 0.35 },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <div
       ref={ref}
-      className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+      className="grid grid-cols-2 border-y border-line lg:grid-cols-4"
       role="list"
-      aria-label="Stats"
+      aria-label="Portfolio evidence"
     >
-      {STATS.map((s, i) => (
+      {STATS.map((stat, index) => (
         <div
-          key={s.key}
+          key={stat.key}
           role="listitem"
-          className="rounded-2xl border border-white/10 bg-navy-card p-5 text-center"
+          className={`px-4 py-6 ${index > 0 ? "border-l border-line" : ""} ${index >= 2 ? "border-t border-line lg:border-t-0" : ""} ${index === 2 ? "border-l-0 lg:border-l" : ""}`}
         >
-          <p className="font-display text-4xl text-amber-text">
-            {counts[i]}
-            {s.suffix}
+          <p className="font-display text-5xl font-semibold leading-none text-pine">
+            {counts[index]}
+            {stat.suffix}
           </p>
-          <p className="mt-1 text-sm text-muted">{t[s.key]}</p>
+          <p className="mt-2 text-sm font-bold text-muted">{t[stat.key]}</p>
         </div>
       ))}
     </div>
@@ -269,93 +174,81 @@ function Stats() {
 export default function About() {
   const { t } = useLang();
   return (
-    <section id="about" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
-      <div className="mx-auto max-w-7xl">
-        <div
-          data-reveal
-          className="flex items-end justify-between gap-4 border-b border-white/10 pb-6"
-        >
-          <h2 className="font-display text-3xl text-offwhite sm:text-4xl">
-            <span className="mr-3 font-mono text-sm font-bold text-spider">
-              01
-            </span>
-            {t.aboutHeading}
-          </h2>
-        </div>
-        <p
-          data-reveal
-          className="mt-6 max-w-3xl text-base leading-relaxed text-offwhite/85 sm:text-lg"
-        >
-          {t.aboutIntro}
-        </p>
+    <section id="about" className="py-24 lg:py-36">
+      <div className="section-shell">
+        <SectionHeading index="01 / About" title={t.aboutHeading} />
 
-        <div className="mt-10 flex flex-wrap gap-3" data-reveal>
-          <a
-            href="/hafiz-nur-rizki-cv.docx"
-            download
-            className="flex min-h-12 items-center rounded-full bg-brand-red px-6 text-base font-bold text-on-brand transition-transform hover:scale-[1.03]"
+        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+          <p
+            data-reveal="rise"
+            className="max-w-3xl text-xl leading-relaxed text-ink/85 lg:col-span-8 lg:text-2xl"
           >
-            {t.cvDownload}
-          </a>
-          <a
-            href="https://www.linkedin.com/in/hafiznrizki"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-12 items-center rounded-full border-2 border-white/25 px-6 text-base font-bold text-offwhite transition-colors hover:bg-white/10"
-          >
-            LinkedIn ↗
-          </a>
-          <a
-            href="https://github.com/NoerHr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-12 items-center rounded-full border-2 border-white/25 px-6 text-base font-bold text-offwhite transition-colors hover:bg-white/10"
-          >
-            GitHub ↗
-          </a>
+            {t.aboutIntro}
+          </p>
+          <div data-reveal="row" className="flex flex-col items-start gap-2 lg:col-span-4 lg:items-end">
+            <a href="/hafiz-nur-rizki-cv.docx" download className="btn-primary">
+              {t.cvDownload}
+            </a>
+            <a
+              href="https://www.linkedin.com/in/hafiznrizki"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              LinkedIn profile
+            </a>
+            <a
+              href="https://github.com/NoerHr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              GitHub profile
+            </a>
+          </div>
         </div>
 
-        <h3
-          data-reveal
-          className="mt-16 font-display text-2xl text-offwhite"
-        >
-          {t.skillsHeading}
-        </h3>
-        <p data-reveal className="mt-2 max-w-2xl text-sm text-muted">
-          {t.skillsHint}
-        </p>
-        <div data-reveal className="mt-6">
-          <SkillWeb />
+        <div className="mt-20 grid gap-6 lg:grid-cols-12 lg:items-end">
+          <h3 data-reveal="wipe" className="font-display text-4xl font-semibold lg:col-span-7">
+            {t.skillsHeading}
+          </h3>
+          <p data-reveal="rise" className="max-w-md leading-relaxed text-muted lg:col-span-5 lg:ml-auto">
+            {t.skillsHint}
+          </p>
+        </div>
+        <div className="mt-8">
+          <SkillIndex />
         </div>
 
-        <h3
-          data-reveal
-          className="mt-16 font-display text-2xl text-offwhite"
-        >
-          {t.timelineHeading}
-        </h3>
-        <ol data-reveal className="relative mt-8 border-l-2 border-brand-red/60 pl-6">
-          {timeline.map((point) => (
-            <li key={point.role + point.dates} className="relative pb-8 last:pb-0">
-              <span
-                aria-hidden
-                className="absolute -left-[31px] top-1 h-4 w-4 rounded-full border-2 border-amber bg-navy-deep"
-              />
-              <p className="text-xs font-bold tracking-widest text-amber-text">
-                {point.dates}
-              </p>
-              <p className="mt-1 text-base font-bold text-offwhite">
-                {point.role}
-              </p>
-              <p className="text-sm text-muted">{point.org}</p>
-              {point.detail && (
-                <p className="mt-1 text-sm text-offwhite/75">{point.detail}</p>
-              )}
-            </li>
-          ))}
-        </ol>
+        <div className="mt-24 grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h3 data-reveal="wipe" className="font-display text-4xl font-semibold">
+              {t.timelineHeading}
+            </h3>
+            <p data-reveal="rise" className="mt-4 max-w-sm leading-relaxed text-muted">
+              Product, interface, education, and operations experience in one working history.
+            </p>
+          </div>
+          <ol className="lg:col-span-8">
+            {timeline.map((point, index) => (
+              <li
+                key={`${point.role}-${point.dates}`}
+                data-reveal="row"
+                data-delay={Math.min(index * 0.035, 0.18)}
+                className="grid gap-2 border-t border-line py-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
+              >
+                <p className="text-sm font-extrabold text-accent-strong">{point.dates}</p>
+                <div>
+                  <p className="text-lg font-extrabold">{point.role}</p>
+                  <p className="mt-1 font-bold text-muted">{point.org}</p>
+                  {point.detail && <p className="mt-2 leading-relaxed text-ink/75">{point.detail}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-        <div data-reveal className="mt-16">
+        <div data-reveal="rise" className="mt-20">
           <Stats />
         </div>
       </div>

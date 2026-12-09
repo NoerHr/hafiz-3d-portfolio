@@ -4,12 +4,14 @@ import { useEffect, useRef } from "react";
 import { useLang } from "@/components/LangProvider";
 import type { Project } from "@/content/projects";
 
-/**
- * Shared case-study modal — used by the Works grid/gallery (Phase 2) and
- * by the Playground game stands (Phase 3, SPEC.md §7.2). Same content,
- * same 5-part structure (Context / Problem & Objective / Process &
- * Reasoning / Evidence & Outcomes / Results & Learning, CDPD Week 6).
- */
+const SECTIONS = [
+  ["caseContext", "context"],
+  ["caseProblem", "problem"],
+  ["caseProcess", "process"],
+  ["caseEvidence", "evidence"],
+  ["caseResults", "results"],
+] as const;
+
 export default function CaseStudyModal({
   project,
   onClose,
@@ -18,91 +20,102 @@ export default function CaseStudyModal({
   onClose: () => void;
 }) {
   const { t } = useLang();
-  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    restoreRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    panelRef.current?.focus();
     return () => {
+      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      restoreRef.current?.focus();
     };
   }, [onClose]);
 
-  const sections: { label: string; body: string }[] = [
-    { label: t.caseContext, body: project.caseStudy.context },
-    { label: t.caseProblem, body: project.caseStudy.problem },
-    { label: t.caseProcess, body: project.caseStudy.process },
-    { label: t.caseEvidence, body: project.caseStudy.evidence },
-    { label: t.caseResults, body: project.caseStudy.results },
-  ];
-
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={`${t.worksCaseStudy}: ${project.title}`}
-      onClick={onClose}
+      aria-labelledby="case-study-title"
+      className="modal-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-pine-deep/72 p-0 sm:items-center sm:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-navy-card p-6 shadow-2xl sm:rounded-3xl"
-      >
-        <div className="flex items-start justify-between gap-4">
+      <div className="modal-panel max-h-[92svh] w-full max-w-3xl overflow-y-auto border border-line bg-canvas p-6 text-ink shadow-[0_30px_80px_rgb(16_47_42/0.35)] sm:p-9">
+        <div className="flex items-start justify-between gap-6 border-b border-line pb-6">
           <div>
-            <h3 className="font-display text-2xl text-offwhite">
+            <p className="eyebrow text-accent-strong">{t.worksCaseStudy}</p>
+            <h3
+              id="case-study-title"
+              className="mt-3 font-display text-4xl font-semibold leading-tight tracking-[-0.025em] sm:text-5xl"
+            >
               {project.title}
             </h3>
-            <p className="mt-1 text-sm text-muted">{project.tagline}</p>
+            <p className="mt-3 max-w-xl text-lg leading-relaxed text-muted">
+              {project.tagline}
+            </p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-lg text-offwhite hover:bg-white/10"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-line text-2xl leading-none transition-colors hover:border-accent hover:text-accent-strong"
           >
-            ✕
+            ×
           </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {project.stack.map((s) => (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {project.stack.map((item) => (
             <span
-              key={s}
-              className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-offwhite/85"
+              key={item}
+              className="rounded-sm border border-line px-2 py-1 text-xs font-bold text-ink/75"
             >
-              {s}
+              {item}
             </span>
           ))}
         </div>
 
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-5 inline-flex min-h-12 items-center rounded-full bg-amber px-5 text-base font-bold text-on-accent"
-        >
-          {project.linkLabel} ↗
-        </a>
-
-        <div className="mt-6 space-y-5">
-          {sections.map((s) => (
-            <div key={s.label}>
-              <h4 className="text-sm font-bold tracking-widest text-amber-text">
-                {s.label}
+        <div className="mt-4">
+          {SECTIONS.map(([labelKey, field], index) => (
+            <section
+              key={field}
+              className="grid gap-2 border-t border-line py-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
+            >
+              <h4 className="eyebrow pt-1 text-accent-strong">
+                {String(index + 1).padStart(2, "0")} / {t[labelKey]}
               </h4>
-              <p className="mt-1 text-base leading-relaxed text-offwhite/85">
-                {s.body}
+              <p className="leading-relaxed text-ink/82">
+                {project.caseStudy[field]}
               </p>
-            </div>
+            </section>
           ))}
+        </div>
+
+        <div className="mt-2 flex flex-wrap gap-3 border-t border-line pt-6">
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+          >
+            {project.linkLabel}
+          </a>
+          <button type="button" onClick={onClose} className="btn-secondary">
+            {t.close}
+          </button>
         </div>
       </div>
     </div>

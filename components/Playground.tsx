@@ -3,21 +3,16 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useLang } from "@/components/LangProvider";
+import SectionHeading from "@/components/SectionHeading";
 import { ensureAudio } from "@/components/game/gameAudio";
 
-/**
- * Phase 3 — Playground (SPEC.md §7). The planned-controls card stays
- * until PLAY is tapped; the game itself is dynamic-imported (ssr: false)
- * and only mounts on PLAY, so its code — and three.js for the game —
- * is 0 KB on first load. No auto-start, no auto-load.
- */
 const GameCanvas = dynamic(
   () => import("@/components/game/GameCanvas"),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[520px] items-center justify-center rounded-3xl border border-white/10 bg-navy-deep sm:h-[560px]">
-        <p className="text-base text-muted">Loading the plaza…</p>
+      <div className="flex h-[32.5rem] items-center justify-center border border-paper/25 bg-pine-deep sm:h-[35rem]">
+        <p className="text-base font-bold text-paper">Loading the plaza...</p>
       </div>
     ),
   },
@@ -27,7 +22,7 @@ const CONTROLS: [string, string][] = [
   ["W / ↑", "Gas"],
   ["S / ↓", "Brake / Reverse"],
   ["A D / ← →", "Steer"],
-  ["Shift", "Web-boost (+40% speed)"],
+  ["Shift", "Boost (+40% speed)"],
   ["Space", "Hop"],
   ["R", "Respawn"],
   ["Touch", "Joystick + Boost button"],
@@ -38,61 +33,75 @@ export default function Playground() {
   const [playing, setPlaying] = useState(false);
 
   const play = () => {
-    ensureAudio(); // user gesture — unlocks the AudioContext for the engine hum
+    ensureAudio();
     setPlaying(true);
   };
 
   return (
-    <section id="playground" className="bg-ground px-6 py-24 lg:px-12 lg:py-32">
-      <div className="mx-auto max-w-7xl">
-        <h2
-          data-reveal
-          className="border-b border-white/10 pb-6 font-display text-3xl text-offwhite sm:text-4xl"
-        >
-          <span className="mr-3 font-mono text-sm font-bold text-spider">
-            03
-          </span>
-          {t.playgroundHeading}
-        </h2>
+    <section id="playground" className="bg-pine py-24 text-paper lg:py-36">
+      <div className="section-shell">
+        <SectionHeading
+          index="03 / Playground"
+          title={t.playgroundHeading}
+          intro={t.playgroundIntro}
+          inverse
+        />
 
         {playing ? (
-          <div data-reveal className="mt-6">
+          <div data-reveal="rise" className="mt-12">
             <GameCanvas onExit={() => setPlaying(false)} />
           </div>
         ) : (
-          <div
-            data-reveal
-            className="mt-6 max-w-3xl rounded-3xl border border-white/10 bg-navy-card p-6"
-          >
-            <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold tracking-widest text-on-accent">
-              {t.playgroundBadge}
-            </span>
-            <p className="mt-4 text-base leading-relaxed text-offwhite/85">
-              {t.playgroundBody}
-            </p>
-            <button
-              type="button"
-              onClick={play}
-              className="mt-6 flex min-h-12 items-center rounded-full bg-amber px-6 text-base font-bold text-on-accent transition-transform hover:scale-[1.03]"
-            >
-              ▶ {t.playgroundPlay}
-            </button>
-            <h3 className="mt-8 text-sm font-bold tracking-widest text-amber-text">
-              {t.playgroundControls}
-            </h3>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {CONTROLS.map(([key, action]) => (
-                <li
-                  key={key}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm"
-                >
-                  <kbd className="rounded-md bg-white/15 px-2 py-1 font-mono text-xs font-bold text-offwhite">
-                    {key}
-                  </kbd>
-                  <span className="text-offwhite/80">{action}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="mt-12 grid gap-10 lg:grid-cols-12">
+            <div data-reveal="row" className="lg:col-span-5">
+              <p className="max-w-md text-lg leading-relaxed text-paper/82">
+                {t.playgroundNote}
+              </p>
+              <button
+                type="button"
+                onClick={play}
+                className="btn-accent mt-8 min-h-12 px-6"
+              >
+                {t.playgroundPlay}
+              </button>
+              <dl className="mt-12 grid grid-cols-3 border-y border-paper/25">
+                <div className="py-4">
+                  <dt className="font-display text-4xl font-semibold">5</dt>
+                  <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
+                    Project stands
+                  </dd>
+                </div>
+                <div className="border-l border-paper/25 px-4 py-4">
+                  <dt className="font-display text-4xl font-semibold">5</dt>
+                  <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
+                    Checkpoints
+                  </dd>
+                </div>
+                <div className="border-l border-paper/25 px-4 py-4">
+                  <dt className="font-display text-4xl font-semibold">1</dt>
+                  <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
+                    Contact gate
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div data-reveal="wipe" className="lg:col-span-7">
+              <h3 className="eyebrow text-[#f0a37f]">{t.playgroundControls}</h3>
+              <ul className="mt-4 border-t border-paper/25">
+                {CONTROLS.map(([key, action]) => (
+                  <li
+                    key={key}
+                    className="flex min-h-12 items-center justify-between gap-4 border-b border-paper/25 py-3"
+                  >
+                    <kbd className="rounded-sm border border-paper/35 px-2 py-1 font-mono text-xs font-bold">
+                      {key}
+                    </kbd>
+                    <span className="text-right font-bold text-paper/85">{action}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </div>

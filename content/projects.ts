@@ -18,14 +18,14 @@ export type Project = {
   };
 };
 
-export const TBD = "Details to be added — Hafiz to confirm.";
+export const TBD = "Details to be added. Hafiz to confirm.";
 
 export const projects: Project[] = [
   {
     id: "wrm-board",
     title: "WRM Board",
     tagline:
-      "Warehouse & resource management for a garment manufacturer — live as an anonymized demo.",
+      "Warehouse & resource management for a garment manufacturer, live as an anonymized demo.",
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Prisma"],
     linkKind: "repo",
     linkLabel: "GitHub repo",
@@ -47,7 +47,7 @@ export const projects: Project[] = [
     ],
     caseStudy: {
       context:
-        "A warehouse & resource management system built for a garment manufacturer — a real production app, published here as an anonymized demo running on dummy data.",
+        "A warehouse & resource management system built for a garment manufacturer. A real production app, published here as an anonymized demo running on dummy data.",
       problem:
         "Stock was tracked by hand across warehouses: no single ledger, no approval trail for purchase requests, and labels printed manually.",
       process:
@@ -55,14 +55,14 @@ export const projects: Project[] = [
       evidence:
         "Working demo on dummy data: ledger, PR flow, barcode/QR printing and role-based access all functional in the repo.",
       results:
-        "The demo runs end to end on dummy data — the same code that ran in production. It taught me how ledger design keeps stock truthful under real operations.",
+        "The demo runs end to end on dummy data, the same code that ran in production. It taught me how ledger design keeps stock truthful under real operations.",
     },
   },
   {
     id: "task-management",
     title: "Task Management / Design OS",
     tagline:
-      "A task management web app — dashboard, kanban board, approval inbox, calendar, notifications.",
+      "A task management web app with dashboard, kanban board, approval inbox, calendar, notifications.",
     stack: ["React", "TypeScript", "Tailwind CSS"],
     linkKind: "repo",
     linkLabel: "GitHub repo",
@@ -89,7 +89,7 @@ export const projects: Project[] = [
   {
     id: "creatorkit-ai",
     title: "CreatorKit AI",
-    tagline: "AI toolkit for UGC creators — React + Vite, Gemini BYOK.",
+    tagline: "AI toolkit for UGC creators, built with React + Vite, Gemini BYOK.",
     stack: ["React", "Vite", "Gemini (BYOK)"],
     linkKind: "repo",
     linkLabel: "GitHub repo",
@@ -97,7 +97,7 @@ export const projects: Project[] = [
     skills: ["react", "javascript", "typescript", "frontend", "git", "github"],
     caseStudy: {
       context:
-        "An AI tool for UGC creators that drafts and assembles creator content with Google's Gemini API — bring your own key.",
+        "An AI tool for UGC creators that drafts and assembles creator content with Google's Gemini API. Bring your own key.",
       problem:
         "Creators spend hours drafting and re-drafting UGC scripts and briefs by hand.",
       process:
@@ -111,7 +111,7 @@ export const projects: Project[] = [
     id: "ai-comment-filter",
     title: "AI Comment Filter",
     tagline:
-      "Indonesian comment filter — sentiment × toxicity + sarcasm & slang detection. F1 0.879.",
+      "Indonesian comment filter with sentiment × toxicity + sarcasm & slang detection. F1 0.879.",
     stack: ["Python", "FastAPI", "Streamlit"],
     linkKind: "repo",
     linkLabel: "GitHub repo",
@@ -119,7 +119,7 @@ export const projects: Project[] = [
     skills: ["data-analysis", "data-validation", "qa", "data-annotation"],
     caseStudy: {
       context:
-        "A comment filter for Indonesian social media that scores sentiment and toxicity — including sarcasm and slang — built as a university AI final project (UAS).",
+        "A comment filter for Indonesian social media that scores sentiment and toxicity, including sarcasm and slang, built as a university AI final project (UAS).",
       problem:
         "Indonesian comments are full of slang and sarcasm that break off-the-shelf sentiment tools.",
       process:
@@ -127,13 +127,13 @@ export const projects: Project[] = [
       evidence:
         "F1 score 0.879 on the test set; the /predict endpoint was verified live; Streamlit demo in the repo.",
       results:
-        "A working filter that handles the hard cases — sarcasm and slang — not just clean textbook sentences.",
+        "A working filter that handles the hard cases, sarcasm and slang, not just clean textbook sentences.",
     },
   },
   {
     id: "lost-found",
     title: "Campus Lost & Found",
-    tagline: "Campus Lost & Found Management System — SDLC class project.",
+    tagline: "Campus Lost & Found Management System, an SDLC class project.",
     stack: ["React", "Vite"],
     linkKind: "repo",
     linkLabel: "GitHub repo",
@@ -153,7 +153,7 @@ export const projects: Project[] = [
       problem:
         "Lost items on campus had no central place to be reported, matched and claimed.",
       process:
-        "Followed SDLC end to end — requirements, design, build, testing — as a team; I contributed across the React front end.",
+        "Followed SDLC end to end: requirements, design, build, testing, as a team; I contributed across the React front end.",
       evidence: "Working system in the repo; SDLC documentation included.",
       results: TBD,
     },
@@ -162,7 +162,7 @@ export const projects: Project[] = [
     id: "scorenest",
     title: "ScoreNest",
     tagline:
-      "Sports-prediction Webflow template — navy/amber design system, 12-page HTML staging.",
+      "Sports-prediction Webflow template with a navy and amber design system, 12-page HTML staging.",
     stack: ["Webflow", "HTML", "CSS"],
     linkKind: "live",
     linkLabel: "Live staging",
@@ -170,7 +170,7 @@ export const projects: Project[] = [
     skills: ["figma", "frontend", "javascript", "git", "github"],
     caseStudy: {
       context:
-        "A sports-prediction Webflow template (ScoreNest) with a navy/amber design system — built as a portfolio piece and a sellable HTML template.",
+        "A sports-prediction Webflow template (ScoreNest) with a navy/amber design system, built as a portfolio piece and a sellable HTML template.",
       problem: TBD,
       process:
         "Designed the full 12-page system in Webflow (Sora + Inter, navy #0F2440 / amber #F59E0B), then shipped a no-budget HTML/CSS staging version on GitHub Pages.",
@@ -183,7 +183,7 @@ export const projects: Project[] = [
     id: "workspace-app-shell",
     title: "Workspace App Shell",
     tagline:
-      "De-branded demo of a TWM internal workspace app — same code, no company branding.",
+      "De-branded demo of a TWM internal workspace app, same code, no company branding.",
     stack: ["React", "TypeScript"],
     linkKind: "live",
     linkLabel: "Live demo",
@@ -191,7 +191,7 @@ export const projects: Project[] = [
     skills: ["react", "typescript", "frontend", "git", "github"],
     caseStudy: {
       context:
-        "A de-branded public demo of an internal workspace app I built at TWM — company branding removed so the work can be shown without sharing private company material.",
+        "A de-branded public demo of an internal workspace app I built at TWM, with company branding removed so the work can be shown without sharing private company material.",
       problem:
         "Internal work can't be shown publicly with company branding and data attached.",
       process:

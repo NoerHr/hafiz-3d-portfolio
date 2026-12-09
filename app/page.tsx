@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { LangProvider, useLang } from "@/components/LangProvider";
+import { LangProvider } from "@/components/LangProvider";
 import { setLenis } from "@/lib/scroll";
 import Nav from "@/components/Nav";
 import Hero from "@/components/hero/Hero";
@@ -14,54 +14,18 @@ import Playground from "@/components/Playground";
 import ChatSection from "@/components/ChatSection";
 import Footer from "@/components/Footer";
 
-function Loader({ onSkip }: { onSkip: () => void }) {
-  const { t } = useLang();
-  return (
-    <div
-      className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-ground"
-      role="status"
-      aria-label={t.loaderText}
-    >
-      <svg width="220" height="120" viewBox="0 0 220 120" aria-hidden>
-        <path
-          className="web-line"
-          d="M10 110 L60 40 L110 100 L160 30 L210 110"
-          fill="none"
-          stroke="#e5484d"
-          strokeWidth="2"
-        />
-        <circle cx="110" cy="60" r="10" fill="#c8102e" />
-      </svg>
-      <p className="font-display text-xl tracking-widest text-offwhite">
-        HAFIZ
-      </p>
-      <p className="text-sm text-muted">{t.loaderText}</p>
-      <button
-        type="button"
-        onClick={onSkip}
-        className="flex min-h-12 items-center rounded-full border-2 border-white/25 px-6 text-base font-bold text-offwhite hover:bg-white/10"
-      >
-        {t.loaderSkip}
-      </button>
-    </div>
-  );
-}
-
+/**
+ * Motion is choreographed by content type: headings wipe in, ledger rows
+ * slide from the index edge, rules draw across, and supporting copy rises
+ * once. Nothing loops for decoration.
+ */
 export default function Home() {
-  const [loading, setLoading] = useState(true);
-
-  // Intro loader: max 1.2s, skippable (SPEC.md §2)
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Lenis smooth scroll + GSAP section reveals (skipped on reduced motion)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    const lenis = new Lenis({ lerp: 0.1 });
+
+    const lenis = new Lenis({ lerp: 0.09 });
     setLenis(lenis);
     let raf = 0;
     const loop = (time: number) => {
@@ -73,15 +37,48 @@ export default function Home() {
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+        const kind = el.dataset.reveal;
+        const delay = Number(el.dataset.delay ?? 0);
+        const from: gsap.TweenVars =
+          kind === "line"
+            ? { scaleX: 0, transformOrigin: "left center" }
+            : kind === "wipe"
+              ? { clipPath: "inset(0 100% 0 0)", opacity: 0.35 }
+              : kind === "row"
+                ? { x: -28, opacity: 0 }
+                : { y: 28, opacity: 0 };
+        const to: gsap.TweenVars =
+          kind === "line"
+            ? { scaleX: 1 }
+            : kind === "wipe"
+              ? { clipPath: "inset(0 0% 0 0)", opacity: 1 }
+              : kind === "row"
+                ? { x: 0, opacity: 1 }
+                : { y: 0, opacity: 1 };
+
+        gsap.fromTo(el, from, {
+          ...to,
+          delay,
+          duration: kind === "line" ? 0.9 : 0.75,
+          ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+        const amount = Number(el.dataset.parallax ?? 24);
         gsap.fromTo(
           el,
-          { opacity: 0, y: 24 },
+          { y: amount },
           {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: { trigger: el, start: "top 88%" },
+            y: -amount,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
           },
         );
       });
@@ -97,7 +94,6 @@ export default function Home() {
 
   return (
     <LangProvider>
-      {loading && <Loader onSkip={() => setLoading(false)} />}
       <Nav />
       <main>
         <Hero />

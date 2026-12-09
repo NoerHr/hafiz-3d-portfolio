@@ -26,7 +26,7 @@ export const skills: Skill[] = [
   {
     id: "google-workspace",
     name: "Google Workspace",
-    note: "Used across all projects — docs, sheets & planning.",
+    note: "Used across all projects: docs, sheets & planning.",
   },
   { id: "frontend", name: "Front-End Development" },
 ];

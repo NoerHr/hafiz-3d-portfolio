@@ -1,5 +1,5 @@
 /**
- * Phase 3 — game sounds (SPEC.md §7.5). WebAudio oscillators only, no audio
+ * Project Plaza sounds. WebAudio oscillators only, no audio
  * files. Everything is created lazily after the first user gesture (PLAY),
  * so no AudioContext exists before the game starts.
  */
@@ -111,7 +111,7 @@ export function stopEngine(): void {
   }
 }
 
-/** Web pickup: bright two-note blip. */
+/** Checkpoint pickup: bright two-note blip. */
 export function blip(): void {
   tone(660, 660, 0.09, "sine", 0.16);
   tone(880, 880, 0.14, "sine", 0.16, 0.09);
@@ -122,12 +122,12 @@ export function thud(): void {
   tone(120, 45, 0.16, "sine", 0.22);
 }
 
-/** Web-boost: quick upward sweep. */
+/** Boost: quick upward sweep. */
 export function boostSound(): void {
   tone(200, 640, 0.28, "sawtooth", 0.1);
 }
 
-/** All 5 webs: little chime arpeggio. */
+/** All 5 checkpoints: little chime arpeggio. */
 export function chime(): void {
   tone(523, 523, 0.14, "sine", 0.16);
   tone(659, 659, 0.14, "sine", 0.16, 0.12);
