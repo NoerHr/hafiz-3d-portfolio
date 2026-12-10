@@ -6,7 +6,7 @@ import SectionHeading from "@/components/SectionHeading";
 export default function ChatSection() {
   const { t } = useLang();
   return (
-    <section id="chat" className="py-24 lg:py-36">
+    <section id="chat" className="py-20 lg:py-28">
       <div className="section-shell">
         <SectionHeading index="04 / Chat" title={t.chatHeading} />
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
@@ -31,7 +31,7 @@ export default function ChatSection() {
           </div>
           <aside
             data-reveal="wipe"
-            className="border-l-2 border-accent bg-surface p-6 lg:col-span-5 lg:p-8"
+            className="bg-surface p-6 lg:col-span-5 lg:p-8"
           >
             <p className="eyebrow text-accent-strong">Direct route</p>
             <a

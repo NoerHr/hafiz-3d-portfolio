@@ -57,7 +57,7 @@ function SkillIndex() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelected(id)}
-                    className={`min-h-11 rounded-md border px-3 text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 ${
+                    className={`min-h-11 rounded-full border px-4 text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 ${
                       active
                         ? "border-pine bg-pine text-paper"
                         : "border-line bg-surface text-ink hover:border-accent"
@@ -174,14 +174,14 @@ function Stats() {
 export default function About() {
   const { t } = useLang();
   return (
-    <section id="about" className="py-24 lg:py-36">
+    <section id="about" className="py-20 lg:py-28">
       <div className="section-shell">
         <SectionHeading index="01 / About" title={t.aboutHeading} />
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+        <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <p
             data-reveal="rise"
-            className="max-w-3xl text-xl leading-relaxed text-ink/85 lg:col-span-8 lg:text-2xl"
+            className="max-w-3xl text-lg leading-relaxed text-ink/85 lg:col-span-8 lg:text-xl"
           >
             {t.aboutIntro}
           </p>

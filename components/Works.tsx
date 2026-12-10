@@ -18,7 +18,7 @@ export default function Works() {
   const rest = projects.slice(1);
 
   return (
-    <section id="works" className="bg-surface py-24 lg:py-36">
+    <section id="works" className="bg-surface py-20 lg:py-28">
       <div className="section-shell">
         <SectionHeading
           index="02 / Works"
@@ -41,7 +41,7 @@ export default function Works() {
         <article className="grid overflow-hidden border border-line bg-canvas lg:grid-cols-12">
           <div className="p-6 sm:p-8 lg:col-span-5 lg:p-10">
             <p className="eyebrow text-accent-strong">{t.worksFeatured} / 01</p>
-            <h3 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em]">
+            <h3 className="mt-4 font-display text-4xl font-semibold leading-[1] tracking-[-0.02em]">
               {featured.title}
             </h3>
             <p className="mt-5 text-lg leading-relaxed text-muted">
@@ -69,7 +69,7 @@ export default function Works() {
             </div>
           </div>
 
-          <div className="relative min-h-[24rem] overflow-hidden bg-pine p-6 text-paper sm:p-8 lg:col-span-7 lg:p-10">
+          <div className="relative min-h-[22rem] overflow-hidden bg-pine p-6 text-paper sm:p-8 lg:col-span-7 lg:p-10">
             <div data-parallax="12" className="relative">
               <p className="eyebrow text-[#f0a37f]">Purchase request ledger</p>
               <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-5">

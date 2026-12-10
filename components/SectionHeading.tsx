@@ -16,13 +16,13 @@ export default function SectionHeading({
       <div className="lg:col-span-8">
         <p
           data-reveal="row"
-          className={`eyebrow ${inverse ? "text-[#f0a37f]" : "text-accent-strong"}`}
+          className={`text-sm font-bold ${inverse ? "text-[#f0a37f]" : "text-muted"}`}
         >
           {index}
         </p>
         <h2
           data-reveal="wipe"
-          className={`mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-[-0.025em] sm:text-5xl lg:text-6xl ${
+          className={`mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-5xl ${
             inverse ? "text-[#f3efe4]" : "text-ink"
           }`}
         >

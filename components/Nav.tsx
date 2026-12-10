@@ -12,11 +12,11 @@ import {
 import { scrollToSection } from "@/lib/scroll";
 
 const LINKS = [
-  { id: "about", key: "navAbout", index: "01" },
-  { id: "works", key: "navWorks", index: "02" },
-  { id: "playground", key: "navPlayground", index: "03" },
-  { id: "chat", key: "navChat", index: "04" },
-  { id: "contact", key: "navContact", index: "05" },
+  { id: "about", key: "navAbout" },
+  { id: "works", key: "navWorks" },
+  { id: "playground", key: "navPlayground" },
+  { id: "chat", key: "navChat" },
+  { id: "contact", key: "navContact" },
 ] as const;
 
 function Icon({ children }: { children: React.ReactNode }) {
@@ -93,7 +93,7 @@ export default function Nav() {
   };
 
   const iconBtn =
-    "flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line text-ink transition-colors hover:border-accent hover:text-accent-strong";
+    "flex min-h-11 min-w-11 items-center justify-center text-ink/75 transition-colors hover:text-accent-strong";
 
   return (
     <header
@@ -104,7 +104,7 @@ export default function Nav() {
       }`}
     >
       <nav
-        className="section-shell flex h-[4.5rem] items-center justify-between gap-4"
+        className="section-shell flex h-16 items-center justify-between gap-4"
         aria-label="Main"
       >
         <button
@@ -113,16 +113,8 @@ export default function Nav() {
           className="flex min-h-11 min-w-11 items-center gap-3 text-left"
           aria-label="Hafiz Nur Rizki, back to top"
         >
-          <span className="flex h-10 w-10 items-center justify-center bg-pine font-display text-lg font-bold text-paper">
-            H
-          </span>
-          <span className="hidden leading-none sm:block">
-            <span className="block text-sm font-extrabold tracking-[0.08em]">
-              HAFIZ NUR RIZKI
-            </span>
-            <span className="mt-1 block text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
-              Product / Frontend / Operations
-            </span>
+          <span className="font-display text-lg font-semibold tracking-[-0.01em]">
+            Hafiz Nur Rizki
           </span>
         </button>
 
@@ -134,10 +126,9 @@ export default function Nav() {
               onClick={() => go(link.id)}
               aria-current={active === link.id ? "true" : undefined}
               className={`relative min-h-11 px-3 text-sm font-bold transition-colors ${
-                active === link.id ? "text-accent-strong" : "text-ink/75 hover:text-ink"
+                active === link.id ? "text-ink" : "text-muted hover:text-ink"
               }`}
             >
-              <span className="mr-1 text-[0.65rem] align-super">{link.index}</span>
               {t[link.key]}
               <span
                 aria-hidden
@@ -149,14 +140,14 @@ export default function Nav() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={toggleSound}
             aria-pressed={soundOn}
             aria-label={`${t.soundLabel} (${soundOn ? "on" : t.soundOffNote})`}
             title={`${t.soundLabel}: ${soundOn ? "on" : t.soundOffNote}`}
-            className={iconBtn}
+            className={`${iconBtn} hidden sm:flex`}
           >
             {soundOn ? (
               <Icon>
@@ -177,7 +168,7 @@ export default function Nav() {
             aria-pressed={theme === "dark"}
             aria-label={`${t.themeLabel}: ${theme === "dark" ? t.themeDark : t.themeLight}`}
             title={`${t.themeLabel}: ${theme === "dark" ? t.themeLight : t.themeDark}`}
-            className={iconBtn}
+            className={`${iconBtn} hidden sm:flex`}
           >
             {theme === "dark" ? (
               <Icon>
@@ -194,16 +185,9 @@ export default function Nav() {
             type="button"
             onClick={() => setLang(lang === "en" ? "id" : "en")}
             aria-label={`${t.langLabel}: ${lang === "en" ? "English" : "Bahasa Indonesia"}`}
-            className="flex min-h-11 items-center rounded-md border border-line px-3 text-sm font-extrabold transition-colors hover:border-accent hover:text-accent-strong"
+            className="flex min-h-11 items-center px-2 text-sm font-extrabold text-ink/75 transition-colors hover:text-accent-strong"
           >
-            {lang === "en" ? "EN / ID" : "ID / EN"}
-          </button>
-          <button
-            type="button"
-            onClick={() => go("chat")}
-            className="btn-primary hidden min-h-11 px-4 lg:inline-flex"
-          >
-            {t.heroCtaChat}
+            {lang === "en" ? "EN" : "ID"}
           </button>
           <button
             type="button"
@@ -233,12 +217,29 @@ export default function Nav() {
                 key={link.id}
                 type="button"
                 onClick={() => go(link.id)}
-                className="flex min-h-12 w-full items-center justify-between border-b border-line py-3 text-left text-base font-bold last:border-b-0"
+                className="flex min-h-12 w-full items-center border-b border-line py-3 text-left text-base font-bold last:border-b-0"
               >
                 <span>{t[link.key]}</span>
-                <span className="text-xs text-accent-strong">{link.index}</span>
               </button>
             ))}
+            <div className="flex gap-2 py-3 sm:hidden">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-pressed={theme === "dark"}
+                className="min-h-11 flex-1 border border-line px-3 text-sm font-bold"
+              >
+                {t.themeLabel}: {theme === "dark" ? t.themeDark : t.themeLight}
+              </button>
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-pressed={soundOn}
+                className="min-h-11 flex-1 border border-line px-3 text-sm font-bold"
+              >
+                {t.soundLabel}: {soundOn ? "on" : t.soundOffNote}
+              </button>
+            </div>
           </div>
         </div>
       </div>

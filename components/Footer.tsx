@@ -27,7 +27,7 @@ const CONTACTS = [
 export default function Footer() {
   const { t } = useLang();
   return (
-    <footer id="contact" className="bg-surface pb-10 pt-24 lg:pt-36">
+    <footer id="contact" className="bg-surface pb-10 pt-20 lg:pt-28">
       <div className="section-shell">
         <SectionHeading
           index="05 / Contact"
@@ -46,8 +46,8 @@ export default function Footer() {
               data-delay={index * 0.05}
               className="project-row grid min-h-20 gap-2 border-b border-line px-2 py-5 sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:px-4"
             >
-              <span className="eyebrow text-accent-strong">
-                {String(index + 1).padStart(2, "0")} / {contact.label}
+              <span className="text-sm font-bold text-muted">
+                {contact.label}
               </span>
               <span className="whitespace-nowrap font-display text-[clamp(1.15rem,5.4vw,1.875rem)] font-semibold leading-tight tracking-[-0.03em]">
                 {contact.value}

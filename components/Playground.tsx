@@ -38,7 +38,7 @@ export default function Playground() {
   };
 
   return (
-    <section id="playground" className="bg-pine py-24 text-paper lg:py-36">
+    <section id="playground" className="bg-pine py-20 text-paper lg:py-28">
       <div className="section-shell">
         <SectionHeading
           index="03 / Playground"

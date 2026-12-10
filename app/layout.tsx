@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Archivo, Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider, ThemeInitScript } from "@/components/ThemeProvider";
 
-/* Fraunces gives the portfolio an editorial voice; Manrope keeps the
-   operational detail legible. Two families only. */
+/* Archivo gives headlines a tight modern grotesk voice, Manrope keeps
+   interface text legible, and Fraunces italic is a small editorial accent. */
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-archivo",
+  display: "swap",
+});
 const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500"],
+  style: ["italic"],
   variable: "--font-fraunces",
   display: "swap",
 });
@@ -19,7 +26,7 @@ const manrope = Manrope({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f3efe4",
+  themeColor: "#f6f4ee",
 };
 
 const SITE_TITLE = "Hafiz Nur Rizki | Product-minded frontend developer";
@@ -64,7 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${manrope.variable} h-full scroll-smooth`}
+      className={`${archivo.variable} ${fraunces.variable} ${manrope.variable} h-full scroll-smooth`}
       suppressHydrationWarning
     >
       <body className="theme-scope min-h-full bg-canvas font-sans text-ink antialiased">

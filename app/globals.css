@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  /* Editorial dossier identity: warm paper, pine ink, sage surface, and
-     one burnt-orange accent reserved for action and annotation. */
-  --color-canvas: #f3efe4;
-  --color-surface: #fbf8ef;
-  --color-surface-2: #e4e7da;
-  --color-ink: #17201d;
-  --color-muted: #5c6862;
-  --color-pine: #17453d;
-  --color-pine-deep: #102f2a;
+  /* Ivory fashion editorial: near-white canvas, ink type, pine as the main
+     accent, burnt orange used sparingly. The photo carries the colour. */
+  --color-canvas: #f6f4ee;
+  --color-surface: #fdfcf8;
+  --color-surface-2: #e9e7dc;
+  --color-ink: #101613;
+  --color-muted: #4e5a53;
+  --color-pine: #173f36;
+  --color-pine-deep: #0e2b24;
   --color-accent: #b7471f;
   --color-accent-strong: #a63d1c;
   --color-on-accent: #fffaf0;
   --color-line: rgb(23 32 29 / 0.16);
   --color-paper: #f3efe4;
 
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-serif-accent: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -70,20 +71,20 @@ button:disabled {
 
 @layer components {
 .section-shell {
-  width: min(100% - 2.5rem, 80rem);
+  width: min(100% - 2.5rem, 76rem);
   margin-inline: auto;
 }
 
 @media (min-width: 1024px) {
   .section-shell {
-    width: min(100% - 6rem, 80rem);
+    width: min(100% - 6rem, 76rem);
   }
 }
 
 .eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -97,8 +98,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 0.375rem;
-  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 800;
   line-height: 1;
@@ -155,7 +156,7 @@ button:disabled {
 }
 
 .btn-secondary {
-  border: 1px solid var(--color-line);
+  border: 1px solid rgb(20 32 28 / 0.35);
   color: var(--color-ink);
 }
 
@@ -210,7 +211,7 @@ button:disabled {
 }
 
 .portrait-enter {
-  animation: portrait-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  animation: portrait-enter 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 
 @keyframes hero-rise {
@@ -235,10 +236,12 @@ button:disabled {
 
 @keyframes portrait-enter {
   from {
-    transform: translateY(1rem);
+    clip-path: inset(100% 0 0 0);
+    transform: scale(1.04);
   }
   to {
-    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
   }
 }
 
