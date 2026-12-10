@@ -10,6 +10,7 @@ import Magnetic from "@/components/Magnetic";
 export default function Hero() {
   const { t } = useLang();
   const [contextIndex, setContextIndex] = useState(0);
+  const [look, setLook] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const contexts = [
     t.heroContext1,
@@ -115,11 +116,17 @@ export default function Hero() {
           >
             <div
               aria-hidden
-              className="absolute -right-3 top-8 h-full w-full rounded-t-[999px] rounded-b-3xl border border-accent/55"
+              className="absolute -right-3 top-8 h-full w-full rounded-[4px] border border-accent/55"
             />
-            <div className="relative overflow-hidden rounded-t-[999px] rounded-b-3xl bg-[#dfe4d5] shadow-[0_28px_70px_rgb(23_32_29/0.18)]">
-              <div className="relative h-[25rem] w-full lg:h-[38rem]">
-                <HeroPortrait onReact={onReact} />
+            <div className="relative overflow-hidden rounded-[4px] bg-[#f4f1e8] shadow-[0_28px_70px_rgb(23_32_29/0.18)]">
+              <div
+                aria-hidden
+                className="absolute left-4 top-4 z-20 bg-[#f7f3e8]/90 px-2 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.16em] text-[#17453d]"
+              >
+                Look {String(look + 1).padStart(2, "0")} / {look === 0 ? t.heroLookStudio : t.heroLookBalcony}
+              </div>
+              <div className="relative h-[32rem] w-full lg:h-[38rem]">
+                <HeroPortrait onReact={onReact} look={look} onLookChange={setLook} />
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#102f2a]/88 via-[#102f2a]/45 to-transparent px-6 pb-5 pt-16 text-[#f3efe4]">
                 <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-[#f0a37f]">
@@ -135,7 +142,30 @@ export default function Hero() {
               </div>
             </div>
           </div>
-          <p className="mx-auto mt-5 max-w-md text-center text-sm leading-relaxed text-muted">
+          <div className="mx-auto mt-5 flex max-w-[31rem] items-center justify-between gap-3 border-y border-line py-2">
+            <div className="flex gap-2" role="group" aria-label={t.heroLookSwap}>
+              {[t.heroLookStudio, t.heroLookBalcony].map((label, index) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setLook(index)}
+                  aria-pressed={look === index}
+                  data-look-button={index}
+                  className={`min-h-11 whitespace-nowrap px-3 text-xs font-extrabold uppercase tracking-[0.12em] transition-colors ${
+                    look === index
+                      ? "bg-pine text-[#f3efe4]"
+                      : "text-ink/70 hover:text-ink"
+                  }`}
+                >
+                  {String(index + 1).padStart(2, "0")} {label}
+                </button>
+              ))}
+            </div>
+            <p className="text-right text-xs font-bold leading-snug text-muted">
+              {t.heroModelStats}
+            </p>
+          </div>
+          <p className="mx-auto mt-4 max-w-md text-center text-sm leading-relaxed text-muted">
             {t.heroPhotoHint}
           </p>
         </div>

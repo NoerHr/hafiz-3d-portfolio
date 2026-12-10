@@ -46,6 +46,7 @@ const FRAGMENT = /* glsl */ `
   uniform float uPulse;
   uniform float uAspect;
   uniform float uImageAspect;
+  uniform float uFocusY;
   varying vec2 vUv;
   varying float vLift;
 
@@ -57,7 +58,7 @@ const FRAGMENT = /* glsl */ `
       scale.x = uAspect / uImageAspect;
     }
     vec2 centered = (uv - 0.5) * scale + 0.5;
-    centered.y = (uv.y - 0.5) * scale.y + 0.62;
+    centered.y = (uv.y - 0.5) * scale.y + uFocusY;
     return centered;
   }
 
@@ -87,10 +88,16 @@ const FRAGMENT = /* glsl */ `
  */
 export default function PhotoShader({
   motion,
+  src,
+  imageAspect,
+  focusY,
   onReady,
   onFail,
 }: {
   motion: React.RefObject<PhotoMotionState>;
+  src: string;
+  imageAspect: number;
+  focusY: number;
   onReady: () => void;
   onFail: () => void;
 }) {
@@ -124,7 +131,8 @@ export default function PhotoShader({
       uPulse: { value: 0 },
       uTime: { value: 0 },
       uAspect: { value: 1 },
-      uImageAspect: { value: 1000 / 1229 },
+      uImageAspect: { value: imageAspect },
+      uFocusY: { value: focusY },
     };
     const segments = window.innerWidth < 768 ? 48 : 72;
     const geometry = new THREE.PlaneGeometry(2.08, 2.08, segments, segments);
@@ -140,7 +148,7 @@ export default function PhotoShader({
     let disposed = false;
     let ready = false;
     new THREE.TextureLoader().load(
-      "/hafiz-portrait.webp",
+      src,
       (texture) => {
         if (disposed) {
           texture.dispose();
@@ -213,9 +221,10 @@ export default function PhotoShader({
       renderer.dispose();
       host.removeChild(renderer.domElement);
     };
-    // motion is a stable ref owned by the parent portrait control.
+    // motion is a stable ref owned by the parent portrait control. A new
+    // look reloads the texture so the shader always matches the photo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [src, imageAspect, focusY]);
 
   return (
     <div

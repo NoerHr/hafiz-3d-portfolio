@@ -35,13 +35,43 @@ function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+export const MODEL_LOOKS = [
+  {
+    src: "/hafiz-model-studio.webp",
+    width: 640,
+    height: 990,
+    focusY: 0.6,
+    objectPosition: "50% 16%",
+  },
+  {
+    src: "/hafiz-model-balcony.webp",
+    width: 450,
+    height: 600,
+    focusY: 0.56,
+    objectPosition: "50% 30%",
+  },
+] as const;
+
 /**
- * Interactive real photo for the hero. Pointer movement tilts and shifts the
- * portrait with damping, horizontal drag moves the crop and springs back on
- * release, and click, tap, Enter, or Space changes the current-focus label.
- * Reduced motion disables the movement while keeping the label change.
+ * Interactive modelling photo for the hero, arranged as a small editorial
+ * deck: the studio look leads, the balcony look waits as an offset print
+ * behind it, and selecting either print swaps the focal photo. Pointer
+ * movement tilts and shifts the photo with damping, horizontal drag moves
+ * the crop and springs back on release, and click, tap, Enter, or Space
+ * changes the current-focus label. Reduced motion disables the movement
+ * while keeping the label and look changes.
  */
-export default function HeroPortrait({ onReact }: { onReact: () => void }) {
+export default function HeroPortrait({
+  onReact,
+  look,
+  onLookChange,
+}: {
+  onReact: () => void;
+  look: number;
+  onLookChange: (look: number) => void;
+}) {
+  const active = MODEL_LOOKS[look];
+  const waiting = MODEL_LOOKS[1 - look];
   const { t } = useLang();
   const [shaderState, setShaderState] = useState<"off" | "loading" | "ready">(
     "off",
@@ -151,6 +181,10 @@ export default function HeroPortrait({ onReact }: { onReact: () => void }) {
     [],
   );
 
+  useEffect(() => {
+    if (!reducedMotion()) setShaderState("loading");
+  }, [look]);
+
   const react = () => {
     const now = performance.now();
     if (now - lastReactAt.current < 350) return;
@@ -186,6 +220,7 @@ export default function HeroPortrait({ onReact }: { onReact: () => void }) {
   };
 
   return (
+    <>
     <button
       type="button"
       aria-label={`${t.heroPhotoLabel}. ${t.heroPhotoHint}`}
@@ -275,26 +310,52 @@ export default function HeroPortrait({ onReact }: { onReact: () => void }) {
         style={{ transform: "scale(1.045)" }}
       >
         <Image
-          src="/hafiz-portrait.webp"
+          key={active.src}
+          src={active.src}
           alt=""
-          width={1000}
-          height={1229}
-          priority
-          fetchPriority="high"
+          width={active.width}
+          height={active.height}
+          priority={look === 0}
+          fetchPriority={look === 0 ? "high" : "auto"}
           unoptimized
           draggable={false}
-          className={`h-full w-full object-cover object-[50%_22%] transition-opacity duration-500 ${
+          style={{ objectPosition: active.objectPosition }}
+          className={`h-full w-full object-cover transition-opacity duration-500 ${
             shaderState === "ready" ? "opacity-0" : "opacity-100"
           }`}
         />
         {shaderState !== "off" && (
           <PhotoShader
             motion={shaderMotion}
+            src={active.src}
+            imageAspect={active.width / active.height}
+            focusY={active.focusY}
             onReady={() => setShaderState("ready")}
             onFail={() => setShaderState("off")}
           />
         )}
       </span>
     </button>
+    <button
+      type="button"
+      onClick={() => onLookChange(1 - look)}
+      aria-label={`${t.heroLookSwap}: ${look === 0 ? t.heroLookBalcony : t.heroLookStudio}`}
+      data-look-deck
+      className="group absolute bottom-28 left-4 z-20 block w-24 -rotate-6 border-4 border-[#f7f3e8] bg-[#f7f3e8] shadow-[0_18px_36px_rgb(23_32_29/0.28)] transition-transform duration-300 hover:-rotate-2 focus-visible:-rotate-2 sm:w-28"
+    >
+      <Image
+        src={waiting.src}
+        alt=""
+        width={waiting.width}
+        height={waiting.height}
+        unoptimized
+        draggable={false}
+        className="aspect-[3/4] w-full object-cover object-[50%_22%] grayscale transition duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+      />
+      <span className="block px-1 py-1 text-left text-[0.6rem] font-extrabold uppercase tracking-[0.14em] text-[#17453d]">
+        {look === 0 ? t.heroLookBalcony : t.heroLookStudio}
+      </span>
+    </button>
+    </>
   );
 }
