@@ -12,29 +12,32 @@ export default function SectionHeading({
   inverse?: boolean;
 }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+    <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
       <div className="lg:col-span-8">
         <p
           data-reveal="row"
-          className={`text-sm font-bold ${inverse ? "text-[#f0a37f]" : "text-muted"}`}
+          className={`eyebrow flex items-center gap-4 ${
+            inverse ? "text-[#f0a37f]" : "text-accent-strong"
+          }`}
         >
+          <span aria-hidden className="h-px w-12 bg-current" />
           {index}
         </p>
         <h2
           data-reveal="wipe"
-          className={`mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-5xl ${
-            inverse ? "text-[#f3efe4]" : "text-ink"
+          className={`mt-5 max-w-4xl font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em] sm:text-6xl lg:text-7xl ${
+            inverse ? "text-paper" : "text-ink"
           }`}
         >
           {title}
         </h2>
       </div>
-      <div className="lg:col-span-4">
+      <div className="lg:col-span-4 lg:pb-2">
         {intro && (
           <p
             data-reveal="rise"
             className={`max-w-md text-base leading-relaxed lg:ml-auto ${
-              inverse ? "text-[#d8e2d8]" : "text-muted"
+              inverse ? "text-paper/78" : "text-muted"
             }`}
           >
             {intro}
@@ -46,7 +49,7 @@ export default function SectionHeading({
         data-reveal="line"
         aria-hidden
         className={`h-px lg:col-span-12 ${
-          inverse ? "bg-[#f3efe4]/25" : "bg-line"
+          inverse ? "bg-paper/25" : "bg-line"
         }`}
       />
     </div>

@@ -3,8 +3,8 @@ import { Archivo, Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider, ThemeInitScript } from "@/components/ThemeProvider";
 
-/* Archivo gives headlines a tight modern grotesk voice, Manrope keeps
-   interface text legible, and Fraunces italic is a small editorial accent. */
+/* Fraunces carries the Didone-like magazine display voice, Archivo labels
+   the issue furniture, and Manrope keeps body copy legible. */
 const archivo = Archivo({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
@@ -13,8 +13,8 @@ const archivo = Archivo({
 });
 const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["500"],
-  style: ["italic"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-fraunces",
   display: "swap",
 });
@@ -26,7 +26,7 @@ const manrope = Manrope({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f6f4ee",
+  themeColor: "#07231b",
 };
 
 const SITE_TITLE = "Hafiz Nur Rizki | Product-minded frontend developer";

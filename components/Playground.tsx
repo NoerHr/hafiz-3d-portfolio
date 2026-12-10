@@ -38,7 +38,7 @@ export default function Playground() {
   };
 
   return (
-    <section id="playground" className="bg-pine py-20 text-paper lg:py-28">
+    <section id="playground" className="bg-pine py-24 text-paper lg:py-36">
       <div className="section-shell">
         <SectionHeading
           index="03 / Playground"
@@ -86,7 +86,7 @@ export default function Playground() {
               </dl>
             </div>
 
-            <div data-reveal="wipe" className="lg:col-span-7">
+            <div data-reveal="wipe" className="arch-panel bg-pine-deep/55 px-6 pb-8 pt-16 lg:col-span-7 lg:px-8">
               <h3 className="eyebrow text-[#f0a37f]">{t.playgroundControls}</h3>
               <ul className="mt-4 border-t border-paper/25">
                 {CONTROLS.map(([key, action]) => (

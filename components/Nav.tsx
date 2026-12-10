@@ -92,15 +92,17 @@ export default function Nav() {
     scrollToSection(id);
   };
 
-  const iconBtn =
-    "flex min-h-11 min-w-11 items-center justify-center text-ink/75 transition-colors hover:text-accent-strong";
+  const onCover = !scrolled && !open;
+  const iconBtn = `flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent-strong ${
+    onCover ? "text-paper/85" : "text-ink/75"
+  }`;
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
         scrolled || open
-          ? "border-b border-line bg-canvas/95 shadow-[0_10px_30px_rgb(23_32_29/0.08)] backdrop-blur"
-          : "border-b border-transparent bg-transparent"
+          ? "border-b border-line bg-canvas/95 text-ink shadow-[0_10px_30px_rgb(23_32_29/0.08)] backdrop-blur"
+          : "border-b border-transparent bg-transparent text-paper"
       }`}
     >
       <nav
@@ -113,7 +115,7 @@ export default function Nav() {
           className="flex min-h-11 min-w-11 items-center gap-3 text-left"
           aria-label="Hafiz Nur Rizki, back to top"
         >
-          <span className="font-display text-lg font-semibold tracking-[-0.01em]">
+          <span className="font-display text-xl font-semibold italic tracking-[-0.01em]">
             Hafiz Nur Rizki
           </span>
         </button>
@@ -125,8 +127,14 @@ export default function Nav() {
               type="button"
               onClick={() => go(link.id)}
               aria-current={active === link.id ? "true" : undefined}
-              className={`relative min-h-11 px-3 text-sm font-bold transition-colors ${
-                active === link.id ? "text-ink" : "text-muted hover:text-ink"
+              className={`relative min-h-11 px-3 font-grotesk text-sm font-bold transition-colors ${
+                onCover
+                  ? active === link.id
+                    ? "text-paper"
+                    : "text-paper/65 hover:text-paper"
+                  : active === link.id
+                    ? "text-ink"
+                    : "text-muted hover:text-ink"
               }`}
             >
               {t[link.key]}
@@ -185,7 +193,9 @@ export default function Nav() {
             type="button"
             onClick={() => setLang(lang === "en" ? "id" : "en")}
             aria-label={`${t.langLabel}: ${lang === "en" ? "English" : "Bahasa Indonesia"}`}
-            className="flex min-h-11 items-center px-2 text-sm font-extrabold text-ink/75 transition-colors hover:text-accent-strong"
+            className={`flex min-h-11 items-center px-2 font-grotesk text-sm font-extrabold transition-colors hover:text-accent-strong ${
+              onCover ? "text-paper/85" : "text-ink/75"
+            }`}
           >
             {lang === "en" ? "EN" : "ID"}
           </button>

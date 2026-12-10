@@ -127,7 +127,7 @@ export default function GalleryCanvas({
             step(1);
           }
         }}
-        className="relative h-[27rem] touch-pan-y select-none overflow-hidden border border-line bg-pine sm:h-[31rem]"
+        className="arch-media relative h-[27rem] touch-pan-y select-none overflow-hidden bg-pine-deep shadow-[0_30px_70px_rgb(16_35_29/0.22)] sm:h-[31rem]"
         style={{ cursor: dragging ? "grabbing" : hovered >= 0 ? "pointer" : "grab" }}
       >
         {noWebgl ? (
@@ -151,7 +151,7 @@ export default function GalleryCanvas({
             type="button"
             onClick={() => step(1)}
             aria-label={t.worksGalleryPrev}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-colors hover:bg-accent hover:text-on-accent"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-colors hover:bg-accent hover:text-on-accent"
           >
             ←
           </button>
@@ -159,7 +159,7 @@ export default function GalleryCanvas({
             type="button"
             onClick={() => step(-1)}
             aria-label={t.worksGalleryNext}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-colors hover:bg-accent hover:text-on-accent"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-colors hover:bg-accent hover:text-on-accent"
           >
             →
           </button>

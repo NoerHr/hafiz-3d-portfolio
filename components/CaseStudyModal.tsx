@@ -52,13 +52,13 @@ export default function CaseStudyModal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="modal-panel max-h-[92svh] w-full max-w-3xl overflow-y-auto border border-line bg-canvas p-6 text-ink shadow-[0_30px_80px_rgb(16_47_42/0.35)] sm:p-9">
+      <div className="modal-panel arch-panel max-h-[92svh] w-full max-w-3xl overflow-y-auto bg-canvas px-6 pb-8 pt-16 text-ink shadow-[0_30px_80px_rgb(16_47_42/0.35)] sm:px-9">
         <div className="flex items-start justify-between gap-6 border-b border-line pb-6">
           <div>
             <p className="eyebrow text-accent-strong">{t.worksCaseStudy}</p>
             <h3
               id="case-study-title"
-              className="mt-3 font-display text-4xl font-semibold leading-tight tracking-[-0.025em] sm:text-5xl"
+              className="mt-3 font-display text-5xl font-semibold italic leading-[0.95] tracking-[-0.03em] sm:text-6xl"
             >
               {project.title}
             </h3>
@@ -71,7 +71,7 @@ export default function CaseStudyModal({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-line text-2xl leading-none transition-colors hover:border-accent hover:text-accent-strong"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-line text-2xl leading-none transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
           >
             ×
           </button>

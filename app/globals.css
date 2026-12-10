@@ -1,39 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  /* Ivory fashion editorial: near-white canvas, ink type, pine as the main
-     accent, burnt orange used sparingly. The photo carries the colour. */
-  --color-canvas: #f6f4ee;
-  --color-surface: #fdfcf8;
-  --color-surface-2: #e9e7dc;
-  --color-ink: #101613;
-  --color-muted: #4e5a53;
-  --color-pine: #173f36;
-  --color-pine-deep: #0e2b24;
-  --color-accent: #b7471f;
-  --color-accent-strong: #a63d1c;
-  --color-on-accent: #fffaf0;
-  --color-line: rgb(23 32 29 / 0.16);
-  --color-paper: #f3efe4;
+  /* Editorial magazine chapters: deep forest cover, cream spreads,
+     terracotta as the single hot accent, sage as support. Fraunces is
+     the Didone-like display serif, Archivo labels the issue furniture,
+     Manrope carries body copy. */
+  --color-canvas: #f1e8d6;
+  --color-surface: #e7dbc2;
+  --color-surface-2: #d9c9a8;
+  --color-ink: #10231d;
+  --color-muted: #46564d;
+  --color-pine: #144236;
+  --color-pine-deep: #07231b;
+  --color-accent: #c8501f;
+  --color-accent-strong: #a83d16;
+  --color-on-accent: #fff6e8;
+  --color-line: rgb(16 35 29 / 0.22);
+  --color-paper: #f6efdd;
+  --color-sage: #9caf88;
 
-  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
   --font-serif-accent: var(--font-fraunces), Georgia, serif;
+  --font-grotesk: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
 }
 
 [data-theme="dark"] .theme-scope {
-  --color-canvas: #111713;
-  --color-surface: #18201c;
-  --color-surface-2: #22302a;
-  --color-ink: #f1eadc;
-  --color-muted: #b7beb4;
+  --color-canvas: #0a2019;
+  --color-surface: #123128;
+  --color-surface-2: #1b4034;
+  --color-ink: #f3ead7;
+  --color-muted: #c2cfc0;
   --color-pine: #1d5a4e;
-  --color-pine-deep: #0d2924;
+  --color-pine-deep: #051a14;
   --color-accent: #e07145;
   --color-accent-strong: #f09a76;
-  --color-on-accent: #1d130e;
-  --color-line: rgb(241 234 220 / 0.18);
-  --color-paper: #f3efe4;
+  --color-on-accent: #241109;
+  --color-line: rgb(243 234 215 / 0.22);
+  --color-paper: #f6efdd;
+  --color-sage: #9caf88;
 }
 
 html {
@@ -82,10 +87,30 @@ button:disabled {
 }
 
 .eyebrow {
+  font-family: var(--font-grotesk);
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+/* The arch is the identity motif: tall portrait mask, offset outline,
+   and curved media across chapters. Radius is hierarchy, not default. */
+.arch-mask {
+  border-radius: 999px 999px 2.75rem 2.75rem;
+}
+
+.arch-media {
+  border-radius: 999px 999px 2rem 2rem;
+}
+
+.arch-panel {
+  border-radius: 10rem 10rem 1.5rem 1.5rem;
+}
+
+.vertical-caption {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }
 
 .btn-primary,
@@ -98,10 +123,13 @@ button:disabled {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 999px;
-  padding: 0.75rem 1.5rem;
-  font-size: 0.95rem;
+  border-radius: 999px 999px 999px 0.35rem;
+  padding: 0.8rem 1.6rem;
+  font-family: var(--font-grotesk);
+  font-size: 0.86rem;
   font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   line-height: 1;
   transition:
     color 0.25s ease,
@@ -110,8 +138,8 @@ button:disabled {
 }
 
 .btn-primary {
-  background: var(--color-pine);
-  color: var(--color-paper);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .btn-primary::after,
@@ -120,7 +148,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--color-accent);
+  background: var(--color-pine);
   content: "";
   transform: translateY(101%);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -138,7 +166,7 @@ button:disabled {
 .btn-primary:hover,
 .btn-secondary:hover,
 .btn-accent:hover {
-  color: var(--color-on-accent);
+  color: var(--color-paper);
   transform: translateY(-2px);
 }
 
@@ -236,11 +264,11 @@ button:disabled {
 
 @keyframes portrait-enter {
   from {
-    clip-path: inset(100% 0 0 0);
-    transform: scale(1.04);
+    clip-path: inset(100% 0 0 0 round 999px 999px 2.75rem 2.75rem);
+    transform: scale(1.05);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(0 0 0 0 round 999px 999px 2.75rem 2.75rem);
     transform: scale(1);
   }
 }
@@ -278,6 +306,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: -1;
+  border-radius: 0 999px 999px 0;
   background: var(--color-surface-2);
   content: "";
   transform: scaleY(0);
