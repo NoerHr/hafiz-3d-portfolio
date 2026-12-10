@@ -35,13 +35,13 @@ function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export const MODEL_LOOKS = [
+export const HERO_LOOKS = [
   {
-    src: "/hafiz-model-studio.webp",
-    width: 560,
-    height: 700,
-    focusY: 0.62,
-    objectPosition: "50% 20%",
+    src: "/hafiz-hero.webp",
+    width: 800,
+    height: 1000,
+    focusY: 0.68,
+    objectPosition: "50% 18%",
   },
   {
     src: "/hafiz-model-balcony.webp",
@@ -53,7 +53,7 @@ export const MODEL_LOOKS = [
 ] as const;
 
 /**
- * Interactive half-body modelling photo. Pointer movement tilts and shifts
+ * Interactive half-body portrait. Pointer movement tilts and shifts
  * the photo with damping, horizontal drag moves the crop and springs back
  * on release, and click, tap, Enter, or Space changes the focus label.
  * Reduced motion disables the movement while keeping label and look changes.
@@ -65,7 +65,7 @@ export default function HeroPortrait({
   onReact: () => void;
   look: number;
 }) {
-  const active = MODEL_LOOKS[look];
+  const active = HERO_LOOKS[look];
   const { t } = useLang();
   const [shaderState, setShaderState] = useState<"off" | "loading" | "ready">(
     "off",

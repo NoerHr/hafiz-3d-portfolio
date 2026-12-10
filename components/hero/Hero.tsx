@@ -8,7 +8,7 @@ import Magnetic from "@/components/Magnetic";
 
 /**
  * Quiet hero: name, one pitch line, one primary action, and a half-body
- * modelling photo as the single focal point. The focus label and look
+ * portrait as the single focal point. The focus label and look
  * switcher sit in one caption row under the photo, nothing overlays it.
  */
 export default function Hero() {
@@ -81,7 +81,7 @@ export default function Hero() {
                 </span>
               </p>
               <div className="flex shrink-0 gap-1" role="group" aria-label={t.heroLookSwap}>
-                {[t.heroLookStudio, t.heroLookBalcony].map((label, index) => (
+                {[t.heroLookHero, t.heroLookBalcony].map((label, index) => (
                   <button
                     key={label}
                     type="button"
