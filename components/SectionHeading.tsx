@@ -25,7 +25,7 @@ export default function SectionHeading({
         </p>
         <h2
           data-reveal="wipe"
-          className={`mt-5 max-w-4xl font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em] sm:text-6xl lg:text-7xl ${
+          className={`mt-5 max-w-4xl font-display text-[2.5rem] font-bold leading-[1.05] tracking-[-0.04em] sm:text-5xl ${
             inverse ? "text-paper" : "text-ink"
           }`}
         >

@@ -1,27 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Fraunces, Manrope } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider, ThemeInitScript } from "@/components/ThemeProvider";
 
-/* Fraunces carries the Didone-like magazine display voice, Archivo labels
-   the issue furniture, and Manrope keeps body copy legible. */
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-const fraunces = Fraunces({
+/* Space Grotesk is the single display voice, chosen for a modern
+   product/developer character; Inter carries body copy and UI. */
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
+  variable: "--font-space-grotesk",
   display: "swap",
 });
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -71,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${fraunces.variable} ${manrope.variable} h-full scroll-smooth`}
+      className={`${spaceGrotesk.variable} ${inter.variable} h-full scroll-smooth`}
       suppressHydrationWarning
     >
       <body className="theme-scope min-h-full bg-canvas font-sans text-ink antialiased">

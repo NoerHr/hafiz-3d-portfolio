@@ -1,43 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  /* Editorial magazine chapters: deep forest cover, cream spreads,
-     terracotta as the single hot accent, sage as support. Fraunces is
-     the Didone-like display serif, Archivo labels the issue furniture,
-     Manrope carries body copy. */
-  --color-canvas: #f1e8d6;
-  --color-surface: #e7dbc2;
-  --color-surface-2: #d9c9a8;
-  --color-ink: #10231d;
-  --color-muted: #46564d;
-  --color-pine: #144236;
-  --color-pine-deep: #07231b;
+  /* Clean two-column system: cream canvas, ink type, deep forest as
+     the secondary field, terracotta as the single 10% accent. Space
+     Grotesk is the display face, Inter carries body copy and UI. */
+  --color-canvas: #f6f2e8;
+  --color-surface: #ece4d3;
+  --color-surface-2: #ddd2ba;
+  --color-ink: #14201b;
+  --color-muted: #4d5c54;
+  --color-pine: #173f33;
+  --color-pine-deep: #0c2a21;
   --color-accent: #c8501f;
   --color-accent-strong: #a83d16;
   --color-on-accent: #fff6e8;
-  --color-line: rgb(16 35 29 / 0.22);
-  --color-paper: #f6efdd;
+  --color-line: rgb(20 32 27 / 0.18);
+  --color-paper: #f6f2e8;
   --color-sage: #9caf88;
 
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-serif-accent: var(--font-fraunces), Georgia, serif;
-  --font-grotesk: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
-  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-space-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-grotesk: var(--font-space-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 }
 
 [data-theme="dark"] .theme-scope {
-  --color-canvas: #0a2019;
-  --color-surface: #123128;
-  --color-surface-2: #1b4034;
+  --color-canvas: #0d211b;
+  --color-surface: #143129;
+  --color-surface-2: #1d4135;
   --color-ink: #f3ead7;
   --color-muted: #c2cfc0;
   --color-pine: #1d5a4e;
-  --color-pine-deep: #051a14;
+  --color-pine-deep: #071c15;
   --color-accent: #e07145;
   --color-accent-strong: #f09a76;
   --color-on-accent: #241109;
   --color-line: rgb(243 234 215 / 0.22);
-  --color-paper: #f6efdd;
+  --color-paper: #f6f2e8;
   --color-sage: #9caf88;
 }
 
@@ -76,36 +74,36 @@ button:disabled {
 
 @layer components {
 .section-shell {
-  width: min(100% - 2.5rem, 76rem);
+  width: min(100% - 2.5rem, 62rem);
   margin-inline: auto;
 }
 
 @media (min-width: 1024px) {
   .section-shell {
-    width: min(100% - 6rem, 76rem);
+    width: min(100% - 4rem, 62rem);
   }
 }
 
 .eyebrow {
   font-family: var(--font-grotesk);
   font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 /* The arch is the identity motif: tall portrait mask, offset outline,
    and curved media across chapters. Radius is hierarchy, not default. */
 .arch-mask {
-  border-radius: 999px 999px 2.75rem 2.75rem;
+  border-radius: 999px 999px 1.5rem 1.5rem;
 }
 
 .arch-media {
-  border-radius: 999px 999px 2rem 2rem;
+  border-radius: 999px 999px 1.25rem 1.25rem;
 }
 
 .arch-panel {
-  border-radius: 10rem 10rem 1.5rem 1.5rem;
+  border-radius: 1.5rem;
 }
 
 .vertical-caption {
@@ -123,13 +121,13 @@ button:disabled {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 999px 999px 999px 0.35rem;
-  padding: 0.8rem 1.6rem;
+  border-radius: 0.625rem;
+  padding: 0.8rem 1.35rem;
   font-family: var(--font-grotesk);
   font-size: 0.86rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
   line-height: 1;
   transition:
     color 0.25s ease,
@@ -264,11 +262,11 @@ button:disabled {
 
 @keyframes portrait-enter {
   from {
-    clip-path: inset(100% 0 0 0 round 999px 999px 2.75rem 2.75rem);
+    clip-path: inset(100% 0 0 0 round 999px 999px 1.5rem 1.5rem);
     transform: scale(1.05);
   }
   to {
-    clip-path: inset(0 0 0 0 round 999px 999px 2.75rem 2.75rem);
+    clip-path: inset(0 0 0 0 round 999px 999px 1.5rem 1.5rem);
     transform: scale(1);
   }
 }
@@ -306,7 +304,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 0 999px 999px 0;
+  border-radius: 0.75rem;
   background: var(--color-surface-2);
   content: "";
   transform: scaleY(0);

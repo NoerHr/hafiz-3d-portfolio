@@ -92,7 +92,7 @@ export default function Nav() {
     scrollToSection(id);
   };
 
-  const onCover = !scrolled && !open;
+  const onCover = false;
   const iconBtn = `flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent-strong ${
     onCover ? "text-paper/85" : "text-ink/75"
   }`;
@@ -102,7 +102,7 @@ export default function Nav() {
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
         scrolled || open
           ? "border-b border-line bg-canvas/95 text-ink shadow-[0_10px_30px_rgb(23_32_29/0.08)] backdrop-blur"
-          : "border-b border-transparent bg-transparent text-paper"
+          : "border-b border-transparent bg-transparent text-ink"
       }`}
     >
       <nav
@@ -115,7 +115,7 @@ export default function Nav() {
           className="flex min-h-11 min-w-11 items-center gap-3 text-left"
           aria-label="Hafiz Nur Rizki, back to top"
         >
-          <span className="font-display text-xl font-semibold italic tracking-[-0.01em]">
+          <span className="font-display text-xl font-bold tracking-[-0.02em]">
             Hafiz Nur Rizki
           </span>
         </button>

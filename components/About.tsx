@@ -57,7 +57,7 @@ function SkillIndex() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelected(id)}
-                    className={`min-h-11 rounded-t-full rounded-b-md border px-4 pt-2 font-grotesk text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 ${
+                    className={`min-h-11 rounded-md border px-4 py-2 font-grotesk text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 ${
                       active
                         ? "border-accent bg-accent text-on-accent"
                         : "border-line bg-transparent text-ink hover:border-accent"
@@ -74,11 +74,11 @@ function SkillIndex() {
 
       <aside
         data-reveal="wipe"
-        className="arch-panel bg-pine px-6 pb-8 pt-16 text-paper lg:col-span-5 lg:px-8"
+        className="arch-panel bg-pine px-6 pb-8 pt-8 text-paper lg:col-span-5 lg:px-8"
         aria-live="polite"
       >
         <p className="eyebrow text-[#f0a37f]">{t.skillsUsedIn}</p>
-        <h4 className="mt-3 font-display text-5xl font-semibold italic leading-none">
+        <h4 className="mt-3 font-display text-4xl font-bold leading-none tracking-[-0.03em]">
           {skill.name}
         </h4>
         {skill.note && <p className="mt-4 leading-relaxed text-paper/80">{skill.note}</p>}
@@ -160,7 +160,7 @@ function Stats() {
           role="listitem"
           className={`px-4 py-6 ${index > 0 ? "border-l border-line" : ""} ${index >= 2 ? "border-t border-line lg:border-t-0" : ""} ${index === 2 ? "border-l-0 lg:border-l" : ""}`}
         >
-          <p className="font-display text-6xl font-semibold italic leading-none text-accent-strong">
+          <p className="font-display text-5xl font-bold leading-none tracking-[-0.03em] text-accent-strong">
             {counts[index]}
             {stat.suffix}
           </p>
@@ -181,7 +181,7 @@ export default function About() {
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <p
             data-reveal="rise"
-            className="max-w-3xl font-display text-2xl leading-snug text-ink/90 lg:col-span-8 lg:ml-16 lg:text-[1.75rem]"
+            className="max-w-3xl font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-ink/90 lg:col-span-8 lg:ml-16 lg:text-[1.75rem]"
           >
             {t.aboutIntro}
           </p>
@@ -209,7 +209,7 @@ export default function About() {
         </div>
 
         <div className="mt-20 grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h3 data-reveal="wipe" className="font-display text-5xl font-semibold italic lg:col-span-7">
+          <h3 data-reveal="wipe" className="font-display text-4xl font-bold tracking-[-0.03em] lg:col-span-7">
             {t.skillsHeading}
           </h3>
           <p data-reveal="rise" className="max-w-md leading-relaxed text-muted lg:col-span-5 lg:ml-auto">
@@ -222,7 +222,7 @@ export default function About() {
 
         <div className="mt-24 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h3 data-reveal="wipe" className="font-display text-5xl font-semibold italic">
+            <h3 data-reveal="wipe" className="font-display text-4xl font-bold tracking-[-0.03em]">
               {t.timelineHeading}
             </h3>
             <p data-reveal="rise" className="mt-4 max-w-sm leading-relaxed text-muted">

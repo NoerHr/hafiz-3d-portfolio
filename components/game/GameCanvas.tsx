@@ -486,7 +486,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
             >
               <div className="w-full max-w-sm border border-line bg-canvas p-6 text-center text-ink shadow-[0_24px_60px_rgb(16_47_42/0.35)]">
                 <p className="eyebrow text-accent-strong">Project plaza</p>
-                <h3 className="mt-2 font-display text-3xl font-semibold">
+                <h3 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em]">
                   {t.gameGateTitle}
                 </h3>
                 <p className="mt-2 text-base leading-relaxed text-muted">

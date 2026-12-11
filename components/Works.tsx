@@ -38,10 +38,10 @@ export default function Works() {
 
         <div data-reveal="rise" className="mt-12">
         <Tilt>
-        <article className="grid overflow-hidden rounded-b-[2.5rem] rounded-t-[5rem] bg-canvas shadow-[0_30px_70px_rgb(16_35_29/0.14)] lg:grid-cols-12">
-          <div className="p-6 pt-14 sm:p-8 sm:pt-16 lg:col-span-5 lg:p-12 lg:pt-20">
+        <article className="grid overflow-hidden rounded-2xl bg-canvas shadow-[0_20px_45px_rgb(16_35_29/0.12)] lg:grid-cols-12">
+          <div className="p-6 sm:p-8 lg:col-span-5 lg:p-10">
             <p className="eyebrow text-accent-strong">{t.worksFeatured} / 01</p>
-            <h3 className="mt-4 font-display text-6xl font-semibold italic leading-[0.95] tracking-[-0.03em]">
+            <h3 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
               {featured.title}
             </h3>
             <p className="mt-5 text-lg leading-relaxed text-muted">
@@ -69,19 +69,19 @@ export default function Works() {
             </div>
           </div>
 
-          <div className="relative m-3 min-h-[22rem] overflow-hidden rounded-b-[2rem] rounded-t-[7rem] bg-pine px-6 pb-8 pt-16 text-paper sm:m-4 sm:px-8 lg:col-span-7 lg:m-5 lg:px-10">
+          <div className="relative m-3 min-h-[22rem] overflow-hidden rounded-2xl bg-pine px-6 pb-8 pt-10 text-paper sm:m-4 sm:px-8 lg:col-span-7 lg:m-5 lg:px-10">
             <div data-parallax="12" className="relative">
-              <p className="eyebrow ml-8 text-[#f0a37f] lg:ml-14">Purchase request ledger</p>
-              <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <p className="eyebrow ml-2 text-[#f0a37f] lg:ml-4">Purchase request ledger</p>
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {FLOW.map((step, index) => (
                   <div
                     key={step}
-                    className={`min-w-0 rounded-t-full rounded-b-xl border px-3 pb-3 pt-8 ${index === FLOW.length - 1 ? "col-span-2 border-accent bg-accent text-on-accent sm:col-span-1" : "border-paper/25 bg-paper/[0.06]"}`}
+                    className={`min-w-0 rounded-lg border px-2 pb-3 pt-6 ${index === FLOW.length - 1 ? "col-span-2 border-accent bg-accent text-on-accent sm:col-span-1" : "border-paper/25 bg-paper/[0.06]"}`}
                   >
-                    <p className="text-xs font-extrabold opacity-70">
+                    <p className="text-xs font-bold opacity-70">
                       {String(index + 1).padStart(2, "0")}
                     </p>
-                    <p className="mt-8 whitespace-nowrap font-display text-[clamp(1rem,4.8vw,1.125rem)] font-semibold leading-none tracking-[-0.025em] sm:text-[clamp(0.95rem,1.35vw,1.25rem)]">
+                    <p className="mt-6 font-display text-sm font-bold leading-tight tracking-[-0.01em] sm:text-base">
                       {step}
                     </p>
                   </div>
@@ -89,15 +89,15 @@ export default function Works() {
               </div>
               <div className="mt-10 grid gap-6 border-t border-paper/25 pt-6 sm:grid-cols-3">
                 <div>
-                  <p className="font-display text-4xl font-semibold">8</p>
+                  <p className="font-display text-3xl font-bold">8</p>
                   <p className="mt-1 text-sm font-bold text-paper/75">access roles</p>
                 </div>
                 <div>
-                  <p className="font-display text-4xl font-semibold">Code 128</p>
+                  <p className="whitespace-nowrap font-display text-3xl font-bold">Code 128</p>
                   <p className="mt-1 text-sm font-bold text-paper/75">barcode labels</p>
                 </div>
                 <div>
-                  <p className="font-display text-4xl font-semibold">QR</p>
+                  <p className="font-display text-3xl font-bold">QR</p>
                   <p className="mt-1 text-sm font-bold text-paper/75">warehouse labels</p>
                 </div>
               </div>
@@ -110,7 +110,7 @@ export default function Works() {
         <GalleryCanvas onSelect={(project) => setOpenId(project.id)} />
 
         <div className="mt-16 flex items-end justify-between gap-6">
-          <h3 data-reveal="wipe" className="font-display text-5xl font-semibold italic">
+          <h3 data-reveal="wipe" className="font-display text-4xl font-bold tracking-[-0.03em]">
             {t.worksIndex}
           </h3>
           <p data-reveal="row" className="hidden text-sm font-bold text-muted sm:block">
@@ -126,11 +126,11 @@ export default function Works() {
               data-delay={Math.min(index * 0.04, 0.16)}
               className="project-row group grid gap-4 border-b border-line px-2 py-7 sm:px-4 lg:grid-cols-12 lg:items-center"
             >
-              <p className="font-display text-4xl font-semibold italic text-accent-strong lg:col-span-1">
+              <p className="font-display text-3xl font-bold text-accent-strong lg:col-span-1">
                 {String(index + 2).padStart(2, "0")}
               </p>
               <div className="lg:col-span-4">
-                <h4 className="font-display text-4xl font-semibold leading-tight transition-transform duration-300 group-hover:translate-x-2">
+                <h4 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-2">
                   {project.title}
                 </h4>
                 <p className="mt-2 leading-relaxed text-muted">{project.tagline}</p>

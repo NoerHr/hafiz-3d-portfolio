@@ -50,7 +50,7 @@ export default function Footer() {
               <span className="eyebrow text-[#f0a37f]">
                 {contact.label}
               </span>
-              <span className="whitespace-nowrap font-display text-[clamp(1.35rem,5.4vw,2.5rem)] font-semibold italic leading-tight tracking-[-0.03em]">
+              <span className="font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">
                 {contact.value}
               </span>
               <span className="text-sm font-extrabold text-paper/70">

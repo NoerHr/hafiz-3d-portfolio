@@ -12,7 +12,7 @@ export default function ChatSection() {
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           <div data-reveal="row" className="lg:col-span-7">
             <p className="eyebrow text-accent-strong">{t.chatStatus}</p>
-            <p className="mt-5 max-w-2xl font-display text-3xl leading-snug text-ink/90">
+            <p className="mt-5 max-w-2xl font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-ink/90">
               {t.chatBody}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -31,12 +31,12 @@ export default function ChatSection() {
           </div>
           <aside
             data-reveal="wipe"
-            className="arch-panel bg-canvas px-6 pb-8 pt-16 shadow-[0_24px_60px_rgb(16_35_29/0.14)] lg:col-span-5 lg:px-8"
+            className="arch-panel bg-canvas px-6 pb-8 pt-8 shadow-[0_20px_45px_rgb(16_35_29/0.12)] lg:col-span-5 lg:px-8"
           >
             <p className="eyebrow text-accent-strong">Direct route</p>
             <a
               href="mailto:rzhafiz.n@gmail.com"
-              className="mt-4 flex min-h-11 items-center whitespace-nowrap font-display text-[clamp(1.05rem,5.6vw,1.875rem)] font-semibold leading-tight tracking-[-0.03em] text-ink transition-colors hover:text-accent-strong"
+              className="mt-4 flex min-h-11 items-center font-display text-xl font-bold leading-tight tracking-[-0.02em] text-ink transition-colors hover:text-accent-strong sm:text-2xl"
             >
               rzhafiz.n@gmail.com
             </a>
