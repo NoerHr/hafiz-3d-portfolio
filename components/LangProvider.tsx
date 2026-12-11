@@ -36,6 +36,14 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     document.documentElement.lang = l === "id" ? "id" : "en";
+    /* Language change replays a short content fade so the swap reads
+       as a transition, not a hard cut. Reduced motion shortens it to
+       near zero through the global rule. */
+    const root = document.documentElement;
+    root.classList.remove("lang-switching");
+    void root.offsetWidth;
+    root.classList.add("lang-switching");
+    window.setTimeout(() => root.classList.remove("lang-switching"), 380);
     try {
       window.localStorage.setItem("hafiz-lang", l);
     } catch {

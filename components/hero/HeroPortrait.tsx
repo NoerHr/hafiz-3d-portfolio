@@ -140,7 +140,7 @@ export default function HeroPortrait({
       `rotateX(${m.tiltX.toFixed(3)}deg) ` +
       `translate3d(${(m.shiftX + m.dragX).toFixed(2)}px, ` +
       `${(m.shiftY + m.pulse * 6).toFixed(2)}px, 0) ` +
-      `scale(${(1.045 + m.pulse * 0.012).toFixed(4)})`;
+      `scale(${(1.045 + m.pulse * 0.016).toFixed(4)})`;
   };
 
   const tick = (now: number) => {
@@ -148,7 +148,7 @@ export default function HeroPortrait({
     lastTime.current = now;
     const m = current.current;
     const goal = target.current;
-    const follow = 1 - Math.exp(-dt / 0.09);
+    const follow = 1 - Math.exp(-dt / 0.07);
     m.tiltX += (goal.tiltX - m.tiltX) * follow;
     m.tiltY += (goal.tiltY - m.tiltY) * follow;
     m.shiftX += (goal.shiftX - m.shiftX) * follow;
@@ -222,10 +222,10 @@ export default function HeroPortrait({
     shaderMotion.current.pointerY = 1 - (y + 1) / 2;
     shaderMotion.current.active = 1;
     target.current = {
-      tiltY: Math.max(-1, Math.min(1, x)) * 7,
-      tiltX: Math.max(-1, Math.min(1, -y)) * 4,
-      shiftX: Math.max(-1, Math.min(1, x)) * 12,
-      shiftY: Math.max(-1, Math.min(1, y)) * 7,
+      tiltY: Math.max(-1, Math.min(1, x)) * 8,
+      tiltX: Math.max(-1, Math.min(1, -y)) * 5,
+      shiftX: Math.max(-1, Math.min(1, x)) * 14,
+      shiftY: Math.max(-1, Math.min(1, y)) * 8,
     };
     ensureLoop();
   };
@@ -344,7 +344,7 @@ export default function HeroPortrait({
           unoptimized
           draggable={false}
           style={{ objectPosition: active.objectPosition }}
-          className={`modal-backdrop h-full w-full object-cover transition-opacity duration-500 ${
+          className={`look-enter modal-backdrop h-full w-full object-cover transition-opacity duration-500 ${
             shaderState === "ready" ? "opacity-0" : "opacity-100"
           }`}
         />

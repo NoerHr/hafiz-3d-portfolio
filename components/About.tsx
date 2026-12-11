@@ -57,7 +57,7 @@ function SkillIndex() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelected(id)}
-                    className={`min-h-11 rounded-md border px-4 py-2 font-grotesk text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 ${
+                    className={`min-h-11 rounded-md border px-4 py-2 font-grotesk text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.97] ${
                       active
                         ? "border-accent bg-accent text-on-accent"
                         : "border-line bg-transparent text-ink hover:border-accent"
@@ -77,6 +77,9 @@ function SkillIndex() {
         className="arch-panel bg-pine px-6 pb-8 pt-8 text-paper lg:col-span-5 lg:px-8"
         aria-live="polite"
       >
+        {/* key remounts the inner panel on skill change, so the
+            evidence crossfades instead of swapping instantly. */}
+        <div key={skill.id} className="panel-swap">
         <p className="eyebrow text-[#f0a37f]">{t.skillsUsedIn}</p>
         <h4 className="mt-3 font-display text-4xl font-bold leading-none tracking-[-0.03em]">
           {skill.name}
@@ -103,6 +106,7 @@ function SkillIndex() {
             {t.skillsGeneral}
           </p>
         )}
+        </div>
       </aside>
     </div>
   );
@@ -158,6 +162,8 @@ function Stats() {
         <div
           key={stat.key}
           role="listitem"
+          data-reveal="rise"
+          data-delay={index * 0.08}
           className={`px-4 py-6 ${index > 0 ? "border-l border-line" : ""} ${index >= 2 ? "border-t border-line lg:border-t-0" : ""} ${index === 2 ? "border-l-0 lg:border-l" : ""}`}
         >
           <p className="font-display text-5xl font-bold leading-none tracking-[-0.03em] text-accent-strong">
@@ -234,7 +240,7 @@ export default function About() {
               <li
                 key={`${point.role}-${point.dates}`}
                 data-reveal="row"
-                data-delay={Math.min(index * 0.035, 0.18)}
+                data-delay={Math.min(index * 0.05, 0.3)}
                 className="grid gap-2 border-t border-line py-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
               >
                 <p className="text-sm font-extrabold text-accent-strong">{point.dates}</p>

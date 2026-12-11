@@ -48,7 +48,7 @@ export default function Playground() {
         />
 
         {playing ? (
-          <div data-reveal="rise" className="mt-12">
+          <div data-reveal="scale" className="mt-12">
             <GameCanvas onExit={() => setPlaying(false)} />
           </div>
         ) : (

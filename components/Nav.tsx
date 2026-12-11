@@ -43,12 +43,19 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("top");
   const [soundOn, setSoundOnState] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     setSoundOnState(!isMuted());
 
     const update = () => {
       setScrolled(window.scrollY > 24);
+
+      /* Reading progress: fraction of the page scrolled, shown as a
+         3px accent rule under the nav. It answers "how far am I"
+         without adding another element to the page. */
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
 
       const ids = ["top", ...LINKS.map((link) => link.id)];
       const marker = window.scrollY + window.innerHeight * 0.38;
@@ -93,7 +100,7 @@ export default function Nav() {
   };
 
   const onCover = false;
-  const iconBtn = `flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-accent-strong ${
+  const iconBtn = `flex min-h-11 min-w-11 items-center justify-center transition-all hover:text-accent-strong active:scale-90 ${
     onCover ? "text-paper/85" : "text-ink/75"
   }`;
 
@@ -109,6 +116,11 @@ export default function Nav() {
         className="section-shell flex h-16 items-center justify-between gap-4"
         aria-label="Main"
       >
+        <div
+          aria-hidden
+          className="scroll-progress"
+          style={{ transform: `scaleX(${progress})` }}
+        />
         <button
           type="button"
           onClick={() => go("top")}
@@ -157,6 +169,7 @@ export default function Nav() {
             title={`${t.soundLabel}: ${soundOn ? "on" : t.soundOffNote}`}
             className={`${iconBtn} hidden sm:flex`}
           >
+            <span key={soundOn ? "on" : "off"} className="icon-swap">
             {soundOn ? (
               <Icon>
                 <path d="M11 5 6 9H2v6h4l5 4V5Z" />
@@ -169,6 +182,7 @@ export default function Nav() {
                 <path d="m22 9-6 6M16 9l6 6" />
               </Icon>
             )}
+            </span>
           </button>
           <button
             type="button"
@@ -178,6 +192,7 @@ export default function Nav() {
             title={`${t.themeLabel}: ${theme === "dark" ? t.themeLight : t.themeDark}`}
             className={`${iconBtn} hidden sm:flex`}
           >
+            <span key={theme} className="icon-swap">
             {theme === "dark" ? (
               <Icon>
                 <circle cx="12" cy="12" r="4" />
@@ -188,16 +203,19 @@ export default function Nav() {
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
               </Icon>
             )}
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "id" : "en")}
             aria-label={`${t.langLabel}: ${lang === "en" ? "English" : "Bahasa Indonesia"}`}
-            className={`flex min-h-11 min-w-11 items-center justify-center px-2 font-grotesk text-sm font-extrabold transition-colors hover:text-accent-strong ${
+            className={`flex min-h-11 min-w-11 items-center justify-center px-2 font-grotesk text-sm font-extrabold transition-colors hover:text-accent-strong active:scale-90 ${
               onCover ? "text-paper/85" : "text-ink/75"
             }`}
           >
-            {lang === "en" ? "EN" : "ID"}
+            <span key={lang} className="icon-swap">
+              {lang === "en" ? "EN" : "ID"}
+            </span>
           </button>
           <button
             type="button"
@@ -222,12 +240,15 @@ export default function Nav() {
       >
         <div className="min-h-0">
           <div className="section-shell py-3">
-            {LINKS.map((link) => (
+            {LINKS.map((link, index) => (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => go(link.id)}
-                className="flex min-h-12 w-full items-center border-b border-line py-3 text-left text-base font-bold last:border-b-0"
+                style={{ transitionDelay: open ? `${index * 45}ms` : "0ms" }}
+                className={`flex min-h-12 w-full items-center border-b border-line py-3 text-left text-base font-bold transition-all duration-300 last:border-b-0 ${
+                  open ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
+                }`}
               >
                 <span>{t[link.key]}</span>
               </button>

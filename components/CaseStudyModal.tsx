@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LangProvider";
 import type { Project } from "@/content/projects";
 
@@ -22,6 +22,15 @@ export default function CaseStudyModal({
   const { t } = useLang();
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  /* Exit choreography: closing plays a 0.22s fade-out before the
+     parent unmounts, so the modal never vanishes in one frame. */
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+  const close = () => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(onClose, 220);
+  };
 
   useEffect(() => {
     restoreRef.current =
@@ -32,14 +41,17 @@ export default function CaseStudyModal({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
       restoreRef.current?.focus();
     };
+    // close is stable enough for this mount-only effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose]);
 
   return (
@@ -47,13 +59,13 @@ export default function CaseStudyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-study-title"
-      className="modal-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-pine-deep/72 p-0 sm:items-center sm:p-6"
+      className={`modal-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-pine-deep/72 p-0 sm:items-center sm:p-6 ${closing ? "modal-closing" : ""}`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) close();
       }}
     >
       <div className="modal-panel arch-panel max-h-[92svh] w-full max-w-3xl overflow-y-auto bg-canvas px-6 pb-8 pt-8 text-ink shadow-[0_24px_60px_rgb(16_47_42/0.3)] sm:px-9">
-        <div className="flex items-start justify-between gap-6 border-b border-line pb-6">
+        <div className="modal-section flex items-start justify-between gap-6 border-b border-line pb-6">
           <div>
             <p className="eyebrow text-accent-strong">{t.worksCaseStudy}</p>
             <h3
@@ -69,7 +81,7 @@ export default function CaseStudyModal({
           <button
             ref={closeRef}
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label={t.close}
             className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-line text-2xl leading-none transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
           >
@@ -92,7 +104,8 @@ export default function CaseStudyModal({
           {SECTIONS.map(([labelKey, field], index) => (
             <section
               key={field}
-              className="grid gap-2 border-t border-line py-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
+              style={{ animationDelay: `${0.08 + index * 0.06}s` }}
+              className="modal-section grid gap-2 border-t border-line py-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
             >
               <h4 className="eyebrow pt-1 text-accent-strong">
                 {String(index + 1).padStart(2, "0")} / {t[labelKey]}
@@ -104,7 +117,10 @@ export default function CaseStudyModal({
           ))}
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-3 border-t border-line pt-6">
+        <div
+          style={{ animationDelay: "0.42s" }}
+          className="modal-section mt-2 flex flex-wrap gap-3 border-t border-line pt-6"
+        >
           <a
             href={project.link}
             target="_blank"
@@ -113,7 +129,7 @@ export default function CaseStudyModal({
           >
             {project.linkLabel}
           </a>
-          <button type="button" onClick={onClose} className="btn-secondary">
+          <button type="button" onClick={close} className="btn-secondary">
             {t.close}
           </button>
         </div>

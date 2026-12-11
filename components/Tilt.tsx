@@ -53,12 +53,12 @@ export default function Tilt({ children }: { children: React.ReactNode }) {
         const rect = event.currentTarget.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
-        state.current.try_ = (x - 0.5) * 3.4;
-        state.current.trx = (0.5 - y) * 2.6;
+        state.current.try_ = (x - 0.5) * 4.6;
+        state.current.trx = (0.5 - y) * 3.6;
         if (sheenRef.current) {
           sheenRef.current.style.background =
-            `radial-gradient(520px circle at ${x * 100}% ${y * 100}%, ` +
-            `rgba(243,239,228,0.10), transparent 65%)`;
+            `radial-gradient(640px circle at ${x * 100}% ${y * 100}%, ` +
+            `rgba(243,239,228,0.14), transparent 65%)`;
           sheenRef.current.style.opacity = "1";
         }
         ensure();

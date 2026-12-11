@@ -45,12 +45,12 @@ export default function Footer() {
               rel={contact.external ? "noopener noreferrer" : undefined}
               data-reveal="row"
               data-delay={index * 0.05}
-              className="grid min-h-20 gap-2 border-b border-paper/25 px-2 py-6 transition-colors hover:bg-paper/[0.06] sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:px-4"
+              className="group grid min-h-20 gap-2 border-b border-paper/25 px-2 py-6 transition-colors hover:bg-paper/[0.06] sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:px-4"
             >
               <span className="eyebrow text-[#f0a37f]">
                 {contact.label}
               </span>
-              <span className="font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">
+              <span className="contact-row-value font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">
                 {contact.value}
               </span>
               <span className="text-sm font-extrabold text-paper/70">

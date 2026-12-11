@@ -148,7 +148,7 @@ export default function GalleryCanvas({
   const step = (direction: 1 | -1) => apiRef.current?.step(direction);
 
   return (
-    <div data-reveal="rise" className="mt-14">
+    <div data-reveal="scale" className="mt-14">
       <div
         ref={wrapRef}
         tabIndex={0}
@@ -183,12 +183,24 @@ export default function GalleryCanvas({
           <div className="h-full w-full" aria-hidden />
         )}
 
+        {/* Hovered project name: the arc cards have no text of their
+            own, so the label tells the visitor what the pointer is on
+            before they click. It fades in and out with the hover. */}
+        <div
+          aria-hidden
+          className={`gallery-label pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-md border border-paper/35 bg-pine-deep/88 px-4 py-2 text-sm font-bold text-paper ${
+            hovered >= 0 ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
+          }`}
+        >
+          {hovered >= 0 ? projects[hovered].title : ""}
+        </div>
+
         <div className="absolute bottom-4 left-4 flex gap-2">
           <button
             type="button"
             onClick={() => step(1)}
             aria-label={t.worksGalleryPrev}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-colors hover:bg-accent hover:text-on-accent"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-all hover:bg-accent hover:text-on-accent active:scale-90"
           >
             ←
           </button>
@@ -196,7 +208,7 @@ export default function GalleryCanvas({
             type="button"
             onClick={() => step(-1)}
             aria-label={t.worksGalleryNext}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-colors hover:bg-accent hover:text-on-accent"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-all hover:bg-accent hover:text-on-accent active:scale-90"
           >
             →
           </button>

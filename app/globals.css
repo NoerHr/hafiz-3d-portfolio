@@ -212,6 +212,174 @@ button:disabled {
   transform: scaleX(1);
 }
 
+/* ---- Motion system (11 Dec 2026): one easing, layered durations.
+   Purpose per motion, written in SPEC.md §Motion. Entrance 0.75-1.05s,
+   feedback 0.2-0.35s, scroll scrub 0.6s. Nothing loops for decoration. */
+.scroll-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.hero-enter-delay-1 { animation-delay: 0.3s; }
+.hero-enter-delay-2 { animation-delay: 0.42s; }
+.hero-enter-delay-3 { animation-delay: 0.55s; }
+.hero-enter-delay-4 { animation-delay: 0.68s; }
+.hero-enter-delay-5 { animation-delay: 0.8s; }
+
+@keyframes look-scale {
+  from { transform: scale(1.035); }
+  to { transform: scale(1); }
+}
+
+.look-enter {
+  animation: look-scale 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lang-fade {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lang-switching main {
+  animation: lang-fade 0.35s ease both;
+}
+
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+.icon-swap {
+  display: inline-flex;
+  animation: icon-swap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes panel-swap {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-swap {
+  animation: panel-swap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toast-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.toast-pop {
+  animation: toast-pop 0.3s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes hud-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.hud-pop {
+  animation: hud-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modal-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-section {
+  animation: modal-section-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+}
+
+.modal-backdrop.modal-closing {
+  animation: fade-out 0.22s ease both;
+}
+
+.modal-closing .modal-panel {
+  animation: modal-out 0.22s ease both;
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-accent:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.flow-chip {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.flow-chip:hover {
+  transform: translateY(-3px);
+}
+
+.contact-row-value {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .contact-row-value {
+  transform: translateX(6px);
+}
+
+.gallery-label {
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+
 .hero-name-line {
   display: block;
   overflow: hidden;
@@ -225,7 +393,7 @@ button:disabled {
 }
 
 .hero-name-line:nth-child(2) > span {
-  animation-delay: 0.1s;
+  animation-delay: 0.18s;
 }
 
 .hero-enter {

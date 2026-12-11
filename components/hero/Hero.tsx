@@ -62,6 +62,11 @@ export default function Hero() {
     const section = sectionRef.current;
     if (!section) return;
     let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
     const update = () => {
       queued = false;
       const scrolled = Math.max(0, window.scrollY);
@@ -69,11 +74,10 @@ export default function Hero() {
       const scale = Math.max(1 - scrolled * 0.00004, 0.97);
       section.style.setProperty("--hero-scroll-y", `${drift.toFixed(1)}px`);
       section.style.setProperty("--hero-scale", scale.toFixed(4));
-    };
-    const onScroll = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
+      /* The arch offset echoes the photo in the opposite direction,
+         half as far, so the two layers separate slightly on scroll
+         instead of moving as one flat card. */
+      section.style.setProperty("--hero-offset-y", `${(-drift * 0.5).toFixed(1)}px`);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -86,7 +90,7 @@ export default function Hero() {
       id="top"
       onPointerMove={onPointerMove}
       className="bg-canvas pb-16 pt-24 text-ink lg:pb-20 lg:pt-32"
-      style={{ "--hero-x": "0px", "--hero-y": "0px", "--hero-scroll-y": "0px", "--hero-scale": "1" } as React.CSSProperties}
+      style={{ "--hero-x": "0px", "--hero-y": "0px", "--hero-scroll-y": "0px", "--hero-scale": "1", "--hero-offset-y": "0px" } as React.CSSProperties}
     >
       <div className="section-shell">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -102,11 +106,11 @@ export default function Hero() {
               <span className="hero-name-line"><span>Nur Rizki</span></span>
             </h1>
 
-            <p className="hero-enter hero-enter-delay mt-5 max-w-md text-base leading-relaxed text-muted lg:text-lg">
+            <p className="hero-enter hero-enter-delay-1 mt-5 max-w-md text-base leading-relaxed text-muted lg:text-lg">
               {t.heroRoleLine}
             </p>
 
-            <ul className="hero-enter hero-enter-delay mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
+            <ul className="hero-enter hero-enter-delay-2 mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
               {[t.heroContext1, t.heroContext2, t.heroContext3].map((item, index) => {
                 const active = index === contextIndex;
                 return (
@@ -115,7 +119,7 @@ export default function Hero() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => onFocusChip(index, FOCUS_TARGETS[index].target)}
-                      className={`min-h-11 rounded-md border px-3 py-1.5 text-sm font-bold transition-colors ${
+                      className={`min-h-11 rounded-md border px-3 py-1.5 text-sm font-bold transition-all active:scale-[0.97] ${
                         active
                           ? "border-pine bg-pine text-paper"
                           : "border-line text-ink hover:border-accent"
@@ -139,14 +143,15 @@ export default function Hero() {
                   a hard rectangle sitting underneath it. */}
               <div
                 aria-hidden
-                className="arch-mask absolute inset-0 translate-x-1.5 translate-y-1.5 bg-accent/60"
+                className="arch-mask absolute inset-0 bg-accent/60"
+                style={{ transform: "translate(calc(6px + var(--hero-x) * 0.25), calc(6px + var(--hero-offset-y)))" }}
               />
               <div className="portrait-enter arch-mask relative aspect-[3/4] overflow-hidden bg-surface shadow-[0_20px_45px_rgb(20_32_27/0.16)]">
                 <HeroPortrait onReact={onReact} look={look} />
               </div>
             </div>
 
-            <div className="mt-6 grid gap-4 rounded-xl border border-line bg-surface px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="hero-enter hero-enter-delay-4 mt-6 grid gap-4 rounded-xl border border-line bg-surface px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
               <p aria-live="polite" className="min-w-0">
                 <span className="eyebrow mr-2 text-accent-strong">
                   {t.heroContextLabel}
@@ -167,7 +172,7 @@ export default function Hero() {
                     onClick={() => setLook(index)}
                     aria-pressed={look === index}
                     data-look-button={index}
-                    className={`min-h-11 rounded-md px-4 text-sm font-bold transition-colors ${
+                    className={`min-h-11 rounded-md px-4 text-sm font-bold transition-all active:scale-[0.97] ${
                       look === index
                         ? "bg-pine text-paper"
                         : "text-muted hover:text-ink"
@@ -180,7 +185,7 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="hero-enter hero-enter-delay order-3 mt-8 flex flex-wrap items-center gap-3 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-0">
+          <div className="hero-enter hero-enter-delay-3 order-3 mt-8 flex flex-wrap items-center gap-3 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-0">
             <Magnetic>
               <button
                 type="button"
@@ -207,7 +212,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-4 border-t border-line pt-8 lg:grid-cols-12 lg:items-center">
+        <div className="hero-enter hero-enter-delay-5 mt-14 grid gap-4 border-t border-line pt-8 lg:grid-cols-12 lg:items-center">
           <p className="eyebrow text-accent-strong lg:col-span-2">Featured case</p>
           <div className="lg:col-span-7">
             <h2 className="font-display text-3xl font-bold tracking-[-0.03em]">WRM Board</h2>

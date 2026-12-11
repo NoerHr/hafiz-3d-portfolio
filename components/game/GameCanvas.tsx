@@ -342,7 +342,10 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
             <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
               {hudView.speedKmh} km/h
             </span>
-            <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+            <span
+              key={hudView.checkpoints}
+              className="hud-pop rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper"
+            >
               Checkpoints {hudView.checkpoints}/{CHECKPOINTS.length}
             </span>
             <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
@@ -354,7 +357,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               </span>
             )}
             {hudView.boosting && (
-              <span className="rounded-md bg-accent px-3 py-2 text-sm font-bold text-on-accent">
+              <span className="hud-pop rounded-md bg-accent px-3 py-2 text-sm font-bold text-on-accent">
                 BOOST!
               </span>
             )}
@@ -402,7 +405,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           {toast && (
             <p
               key={toast.id}
-              className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 whitespace-nowrap rounded-md bg-accent px-4 py-2 text-sm font-bold text-on-accent"
+              className="toast-pop pointer-events-none absolute left-1/2 top-16 whitespace-nowrap rounded-md bg-accent px-4 py-2 text-sm font-bold text-on-accent"
             >
               {toast.msg}
             </p>
@@ -479,12 +482,12 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           {/* Contact-gate dialog */}
           {gateOpen && (
             <div
-              className="absolute inset-0 z-20 flex items-center justify-center bg-pine-deep/72 p-4"
+              className="modal-backdrop absolute inset-0 z-20 flex items-center justify-center bg-pine-deep/72 p-4"
               role="dialog"
               aria-modal="true"
               aria-label={t.gameGateTitle}
             >
-              <div className="w-full max-w-sm border border-line bg-canvas p-6 text-center text-ink shadow-[0_24px_60px_rgb(16_47_42/0.35)]">
+              <div className="modal-panel w-full max-w-sm border border-line bg-canvas p-6 text-center text-ink shadow-[0_24px_60px_rgb(16_47_42/0.35)]">
                 <p className="eyebrow text-accent-strong">Project plaza</p>
                 <h3 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em]">
                   {t.gameGateTitle}

@@ -30,7 +30,7 @@ export default function ChatSection() {
             </div>
           </div>
           <aside
-            data-reveal="wipe"
+            data-reveal="scale"
             className="arch-panel bg-canvas px-6 pb-8 pt-8 shadow-[0_20px_45px_rgb(16_35_29/0.12)] lg:col-span-5 lg:px-8"
           >
             <p className="eyebrow text-accent-strong">Direct route</p>

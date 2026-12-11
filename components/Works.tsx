@@ -76,7 +76,9 @@ export default function Works() {
                 {FLOW.map((step, index) => (
                   <div
                     key={step}
-                    className={`min-w-0 rounded-lg border px-2 pb-3 pt-6 ${index === FLOW.length - 1 ? "col-span-2 border-accent bg-accent text-on-accent sm:col-span-1" : "border-paper/25 bg-paper/[0.06]"}`}
+                    data-reveal="row"
+                    data-delay={0.1 + index * 0.06}
+                    className={`flow-chip min-w-0 rounded-lg border px-2 pb-3 pt-6 ${index === FLOW.length - 1 ? "col-span-2 border-accent bg-accent text-on-accent sm:col-span-1" : "border-paper/25 bg-paper/[0.06]"}`}
                   >
                     <p className="text-xs font-bold opacity-70">
                       {String(index + 1).padStart(2, "0")}
@@ -165,6 +167,12 @@ export default function Works() {
                 >
                   {project.linkLabel}
                 </a>
+                <span
+                  aria-hidden
+                  className="text-lg font-bold text-accent-strong opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
+                >
+                  →
+                </span>
               </div>
             </article>
           ))}

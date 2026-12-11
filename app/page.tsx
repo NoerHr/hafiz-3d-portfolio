@@ -44,22 +44,26 @@ export default function Home() {
             ? { scaleX: 0, transformOrigin: "left center" }
             : kind === "wipe"
               ? { clipPath: "inset(0 100% 0 0)", opacity: 0.35 }
-              : kind === "row"
-                ? { x: -28, opacity: 0 }
-                : { y: 28, opacity: 0 };
+              : kind === "scale"
+                ? { scale: 0.96, y: 16, opacity: 0 }
+                : kind === "row"
+                  ? { x: -28, opacity: 0 }
+                  : { y: 28, opacity: 0 };
         const to: gsap.TweenVars =
           kind === "line"
             ? { scaleX: 1 }
             : kind === "wipe"
               ? { clipPath: "inset(0 0% 0 0)", opacity: 1 }
-              : kind === "row"
-                ? { x: 0, opacity: 1 }
-                : { y: 0, opacity: 1 };
+              : kind === "scale"
+                ? { scale: 1, y: 0, opacity: 1 }
+                : kind === "row"
+                  ? { x: 0, opacity: 1 }
+                  : { y: 0, opacity: 1 };
 
         gsap.fromTo(el, from, {
           ...to,
           delay,
-          duration: kind === "line" ? 0.9 : 0.75,
+          duration: kind === "line" ? 0.9 : kind === "wipe" ? 0.85 : 0.75,
           ease: "power3.out",
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
         });
