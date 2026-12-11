@@ -27,9 +27,9 @@ export const projects: Project[] = [
     tagline:
       "Warehouse & resource management for a garment manufacturer, live as an anonymized demo.",
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Prisma"],
-    linkKind: "repo",
-    linkLabel: "GitHub repo",
-    link: "https://github.com/NoerHr/wrm-board-demo",
+    linkKind: "live",
+    linkLabel: "Live demo",
+    link: "https://wrm-board-demo.vercel.app",
     skills: [
       "typescript",
       "react",
