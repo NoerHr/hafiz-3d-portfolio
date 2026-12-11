@@ -113,9 +113,9 @@ export const projects: Project[] = [
     tagline:
       "Indonesian comment filter with sentiment × toxicity + sarcasm & slang detection. F1 0.879.",
     stack: ["Python", "FastAPI", "Streamlit"],
-    linkKind: "repo",
-    linkLabel: "GitHub repo",
-    link: "https://github.com/NoerHr/uas-ai-penyaring-komentar",
+    linkKind: "live",
+    linkLabel: "Live demo",
+    link: "https://uas-ai-penyaring-komentar-3peydr2rjxp7x9ca43dwgy.streamlit.app/",
     skills: ["data-analysis", "data-validation", "qa", "data-annotation"],
     caseStudy: {
       context:
