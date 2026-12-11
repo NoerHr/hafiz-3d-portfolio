@@ -64,9 +64,9 @@ export const projects: Project[] = [
     tagline:
       "A task management web app with dashboard, kanban board, approval inbox, calendar, notifications.",
     stack: ["React", "TypeScript", "Tailwind CSS"],
-    linkKind: "repo",
-    linkLabel: "GitHub repo",
-    link: "https://github.com/NoerHr/tmanagement-1",
+    linkKind: "live",
+    linkLabel: "Live demo",
+    link: "https://noerhr.github.io/tmanagement-1/",
     skills: [
       "typescript",
       "react",
@@ -91,9 +91,9 @@ export const projects: Project[] = [
     title: "CreatorKit AI",
     tagline: "AI toolkit for UGC creators, built with React + Vite, Gemini BYOK.",
     stack: ["React", "Vite", "Gemini (BYOK)"],
-    linkKind: "repo",
-    linkLabel: "GitHub repo",
-    link: "https://github.com/NoerHr/UGC-affliate",
+    linkKind: "live",
+    linkLabel: "Live demo",
+    link: "https://noerhr.github.io/UGC-affliate/",
     skills: ["react", "javascript", "typescript", "frontend", "git", "github"],
     caseStudy: {
       context:
@@ -135,9 +135,9 @@ export const projects: Project[] = [
     title: "Campus Lost & Found",
     tagline: "Campus Lost & Found Management System, an SDLC class project.",
     stack: ["React", "Vite"],
-    linkKind: "repo",
-    linkLabel: "GitHub repo",
-    link: "https://github.com/NoerHr/Lost-Found_SDLC",
+    linkKind: "live",
+    linkLabel: "Live demo",
+    link: "https://noerhr.github.io/Lost-Found_SDLC/",
     skills: [
       "react",
       "javascript",
