@@ -29,6 +29,7 @@ const SOCIAL_DESCRIPTION =
   "Interactive portfolio with selected product work, case studies, an interactive portrait, and a playable project plaza.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://hafiz-3d-portfolio.vercel.app"),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   openGraph: {
