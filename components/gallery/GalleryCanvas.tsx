@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLang } from "@/components/LangProvider";
 import type { Project } from "@/content/projects";
+import { projects } from "@/content/projects";
 import type { GalleryApi, GalleryShared } from "@/components/gallery/Gallery3D";
 
 const Gallery3D = dynamic(() => import("@/components/gallery/Gallery3D"), {
@@ -33,6 +34,7 @@ export default function GalleryCanvas({
   const [hovered, setHovered] = useState(-1);
   const [dragging, setDragging] = useState(false);
   const [noWebgl, setNoWebgl] = useState(false);
+  const [reduced, setReduced] = useState(false);
   const shared = useRef<GalleryShared>({
     target: 0,
     velocity: 0,
@@ -45,6 +47,7 @@ export default function GalleryCanvas({
 
   useEffect(() => {
     setNoWebgl(!webglAvailable());
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
   useEffect(() => {
@@ -68,7 +71,45 @@ export default function GalleryCanvas({
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const active = inView && tabVisible && !noWebgl;
+  const active = inView && tabVisible && !noWebgl && !reduced;
+  /* Static fallback: reduced motion or no WebGL shows the same seven
+     projects as a calm card index. Every card opens the same case
+     study modal as the 3D gallery, so nothing is lost. */
+  const fallback = noWebgl || reduced;
+
+  if (fallback) {
+    return (
+      <div data-reveal="rise" className="mt-14">
+        <p className="max-w-2xl leading-relaxed text-muted">
+          {reduced ? t.worksGalleryStatic : t.worksNoWebgl}
+        </p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, index) => (
+            <article
+              key={project.id}
+              className="flex min-h-44 flex-col rounded-2xl border border-line bg-canvas p-5"
+            >
+              <p className="eyebrow text-accent-strong">
+                {String(index + 1).padStart(2, "0")} / {project.linkKind === "repo" ? "Repository" : "Live demo"}
+              </p>
+              <h4 className="mt-3 font-display text-2xl font-bold leading-tight tracking-[-0.02em]">
+                {project.title}
+              </h4>
+              <p className="mt-2 flex-1 leading-relaxed text-muted">{project.tagline}</p>
+              <button
+                type="button"
+                onClick={() => onSelect(project)}
+                aria-label={`${t.worksOpen}: ${project.title}`}
+                className="btn-secondary mt-4 min-h-11 self-start px-4"
+              >
+                {t.worksCaseStudy}
+              </button>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -130,11 +171,7 @@ export default function GalleryCanvas({
         className="arch-media relative h-[27rem] touch-pan-y select-none overflow-hidden bg-pine-deep shadow-[0_20px_45px_rgb(16_35_29/0.18)] sm:h-[31rem]"
         style={{ cursor: dragging ? "grabbing" : hovered >= 0 ? "pointer" : "grab" }}
       >
-        {noWebgl ? (
-          <p className="flex h-full items-center justify-center p-8 text-center text-base font-bold text-paper">
-            {t.worksNoWebgl}
-          </p>
-        ) : seen ? (
+        {seen ? (
           <Gallery3D
             shared={shared}
             apiRef={apiRef}

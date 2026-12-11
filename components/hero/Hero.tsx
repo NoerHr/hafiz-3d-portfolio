@@ -1,10 +1,21 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LangProvider";
 import { scrollToSection } from "@/lib/scroll";
 import HeroPortrait from "@/components/hero/HeroPortrait";
 import Magnetic from "@/components/Magnetic";
+
+/**
+ * Focus chips are real navigation, not decoration: each one sets the
+ * focus label and scrolls to the evidence it names (product case,
+ * project index, capability index).
+ */
+const FOCUS_TARGETS = [
+  { index: 0, target: "works" },
+  { index: 1, target: "works-index" },
+  { index: 2, target: "capability-index" },
+] as const;
 
 /**
  * Clean two-column hero: a strict 12-column grid, Space Grotesk
@@ -27,15 +38,47 @@ export default function Hero() {
     setContextIndex((value) => (value + 1) % 4);
   }, []);
 
+  const onFocusChip = useCallback((index: number, target: string) => {
+    setContextIndex(index);
+    scrollToSection(target);
+  }, []);
+
   const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     const section = sectionRef.current;
     if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = section.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
     const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    section.style.setProperty("--hero-x", `${x * 4}px`);
-    section.style.setProperty("--hero-y", `${y * 3}px`);
+    section.style.setProperty("--hero-x", `${x * 8}px`);
+    section.style.setProperty("--hero-y", `${y * 6}px`);
   };
+
+  /* Scroll parallax for the portrait only: it drifts down a little and
+     settles smaller as the hero leaves, so the first scroll has a
+     direction instead of the photo sitting still. Reduced motion skips
+     it entirely; the photo never moves. */
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const scrolled = Math.max(0, window.scrollY);
+      const drift = Math.min(scrolled * 0.06, 24);
+      const scale = Math.max(1 - scrolled * 0.00004, 0.97);
+      section.style.setProperty("--hero-scroll-y", `${drift.toFixed(1)}px`);
+      section.style.setProperty("--hero-scale", scale.toFixed(4));
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <section
@@ -43,7 +86,7 @@ export default function Hero() {
       id="top"
       onPointerMove={onPointerMove}
       className="bg-canvas pb-16 pt-24 text-ink lg:pb-20 lg:pt-32"
-      style={{ "--hero-x": "0px", "--hero-y": "0px" } as React.CSSProperties}
+      style={{ "--hero-x": "0px", "--hero-y": "0px", "--hero-scroll-y": "0px", "--hero-scale": "1" } as React.CSSProperties}
     >
       <div className="section-shell">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -64,25 +107,39 @@ export default function Hero() {
             </p>
 
             <ul className="hero-enter hero-enter-delay mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
-              {[t.heroContext1, t.heroContext2, t.heroContext3].map((item) => (
-                <li
-                  key={item}
-                  className="min-h-11 rounded-md border border-line px-3 py-1.5 text-sm font-bold text-ink"
-                >
-                  {item}
-                </li>
-              ))}
+              {[t.heroContext1, t.heroContext2, t.heroContext3].map((item, index) => {
+                const active = index === contextIndex;
+                return (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onFocusChip(index, FOCUS_TARGETS[index].target)}
+                      className={`min-h-11 rounded-md border px-3 py-1.5 text-sm font-bold transition-colors ${
+                        active
+                          ? "border-pine bg-pine text-paper"
+                          : "border-line text-ink hover:border-accent"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           <div className="order-2 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
             <div
               className="relative mx-auto w-full max-w-[26rem] transition-transform duration-300 ease-out lg:ml-auto"
-              style={{ transform: "translate3d(var(--hero-x), var(--hero-y), 0)" }}
+              style={{ transform: "translate3d(var(--hero-x), calc(var(--hero-y) + var(--hero-scroll-y)), 0) scale(var(--hero-scale))" }}
             >
+              {/* Thin arch-matched offset: same arch shape, 6px, 60%
+                  terracotta, so the echo follows the photo instead of
+                  a hard rectangle sitting underneath it. */}
               <div
                 aria-hidden
-                className="arch-mask absolute inset-0 translate-x-3 translate-y-3 bg-accent/85"
+                className="arch-mask absolute inset-0 translate-x-1.5 translate-y-1.5 bg-accent/60"
               />
               <div className="portrait-enter arch-mask relative aspect-[3/4] overflow-hidden bg-surface shadow-[0_20px_45px_rgb(20_32_27/0.16)]">
                 <HeroPortrait onReact={onReact} look={look} />
@@ -94,7 +151,7 @@ export default function Hero() {
                 <span className="eyebrow mr-2 text-accent-strong">
                   {t.heroContextLabel}
                 </span>
-                <span key={contexts[contextIndex]} className="hero-enter inline-block font-display text-lg font-bold">
+                <span key={contexts[contextIndex]} className="focus-change inline-block font-display text-lg font-bold">
                   {contexts[contextIndex]}
                 </span>
               </p>

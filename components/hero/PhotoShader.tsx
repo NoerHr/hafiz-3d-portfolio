@@ -29,9 +29,9 @@ const VERTEX = /* glsl */ `
     float wave = sin(uv.y * 14.0 - uTime * 2.2 + uv.x * 5.0) * 0.5 + 0.5;
     float lift = falloff * uStrength * (0.55 + wave * 0.45);
     lift += uPulse * exp(-dist * dist * 3.0) * 0.7;
-    pos.z += lift * 0.16;
+    pos.z += lift * 0.22;
     vec2 away = normalize(uv - uPointer + vec2(0.0001));
-    pos.xy += away * falloff * uStrength * 0.018;
+    pos.xy += away * falloff * uStrength * 0.026;
     pos.x += uDrag * 0.012 * sin(uv.y * 3.14159);
     vLift = lift;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -67,9 +67,9 @@ const FRAGMENT = /* glsl */ `
     float dist = distance(vUv, uPointer);
     float falloff = exp(-dist * dist * 6.0);
     vec2 dir = normalize(vUv - uPointer + vec2(0.0001));
-    uv -= dir * falloff * uStrength * 0.028;
+    uv -= dir * falloff * uStrength * 0.036;
     uv.y += uPulse * falloff * 0.012;
-    float split = clamp(abs(uVelocity) * 0.00006, 0.0, 0.006) + vLift * 0.002;
+    float split = clamp(abs(uVelocity) * 0.00006, 0.0, 0.006) + vLift * 0.003;
     vec4 color;
     color.r = texture2D(uMap, uv + vec2(split, 0.0)).r;
     color.g = texture2D(uMap, uv).g;
@@ -193,7 +193,7 @@ export default function PhotoShader({
       if (!visible || document.hidden || !ready) return;
       const state = motion.current;
       const dt = Math.min(clock.getDelta(), 0.05);
-      const follow = 1 - Math.exp(-dt / 0.1);
+      const follow = 1 - Math.exp(-dt / 0.06);
       current.x += (state.pointerX - current.x) * follow;
       current.y += (state.pointerY - current.y) * follow;
       current.strength += (state.active - current.strength) * follow;

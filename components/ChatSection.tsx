@@ -12,7 +12,7 @@ export default function ChatSection() {
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           <div data-reveal="row" className="lg:col-span-7">
             <p className="eyebrow text-accent-strong">{t.chatStatus}</p>
-            <p className="mt-5 max-w-2xl font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-ink/90">
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink/85 lg:text-xl">
               {t.chatBody}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

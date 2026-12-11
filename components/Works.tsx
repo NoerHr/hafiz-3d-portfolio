@@ -69,10 +69,10 @@ export default function Works() {
             </div>
           </div>
 
-          <div className="relative m-3 min-h-[22rem] overflow-hidden rounded-2xl bg-pine px-6 pb-8 pt-10 text-paper sm:m-4 sm:px-8 lg:col-span-7 lg:m-5 lg:px-10">
+          <div className="relative m-3 min-h-[22rem] overflow-hidden rounded-2xl bg-pine px-6 pb-8 pt-10 text-paper sm:m-4 sm:px-8 lg:col-span-7 lg:m-5 lg:px-8">
             <div data-parallax="12" className="relative">
               <p className="eyebrow ml-2 text-[#f0a37f] lg:ml-4">Purchase request ledger</p>
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {FLOW.map((step, index) => (
                   <div
                     key={step}
@@ -81,7 +81,10 @@ export default function Works() {
                     <p className="text-xs font-bold opacity-70">
                       {String(index + 1).padStart(2, "0")}
                     </p>
-                    <p className="mt-6 font-display text-sm font-bold leading-tight tracking-[-0.01em] sm:text-base">
+                    {/* No wrapping: at 12px the longest label, Approved,
+                        fits the 5-column cell; breaking it mid-word
+                        read worse than the old edge touch. */}
+                    <p className="mt-6 whitespace-nowrap font-grotesk text-xs font-bold leading-snug tracking-[-0.01em]">
                       {step}
                     </p>
                   </div>
@@ -109,7 +112,7 @@ export default function Works() {
 
         <GalleryCanvas onSelect={(project) => setOpenId(project.id)} />
 
-        <div className="mt-16 flex items-end justify-between gap-6">
+        <div id="works-index" className="mt-16 flex items-end justify-between gap-6">
           <h3 data-reveal="wipe" className="font-display text-4xl font-bold tracking-[-0.03em]">
             {t.worksIndex}
           </h3>

@@ -36,7 +36,7 @@ function SkillIndex() {
   const linked = projects.filter((project) => project.skills.includes(skill.id));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
+    <div id="capability-index" className="grid gap-8 lg:grid-cols-12">
       <div className="lg:col-span-7">
         {GROUPS.map((group, groupIndex) => (
           <div
@@ -181,7 +181,7 @@ export default function About() {
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <p
             data-reveal="rise"
-            className="max-w-3xl font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-ink/90 lg:col-span-8 lg:ml-16 lg:text-[1.75rem]"
+            className="max-w-3xl text-xl leading-relaxed text-ink/85 lg:col-span-8 lg:ml-16 lg:text-2xl"
           >
             {t.aboutIntro}
           </p>

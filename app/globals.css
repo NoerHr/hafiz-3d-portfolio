@@ -271,6 +271,34 @@ button:disabled {
   }
 }
 
+.focus-change {
+  animation: focus-change 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes focus-change {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.look-fade {
+  animation: look-fade-out 0.7s ease both;
+}
+
+@keyframes look-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .modal-backdrop {
   animation: fade-in 0.25s ease both;
 }

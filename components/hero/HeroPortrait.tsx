@@ -70,6 +70,23 @@ export default function HeroPortrait({
   const [shaderState, setShaderState] = useState<"off" | "loading" | "ready">(
     "off",
   );
+  /* Crossfade between looks: the previous photo stays mounted and
+     fades out over 0.7s while the new one fades in, instead of a hard
+     swap. Cleared after the animation so only one image stays in DOM. */
+  const [prevLook, setPrevLook] = useState<number | null>(null);
+  const prevLookRef = useRef(look);
+  useEffect(() => {
+    if (prevLookRef.current !== look) {
+      setPrevLook(prevLookRef.current);
+      prevLookRef.current = look;
+    }
+  }, [look]);
+  useEffect(() => {
+    if (prevLook === null) return;
+    const id = window.setTimeout(() => setPrevLook(null), 750);
+    return () => window.clearTimeout(id);
+  }, [prevLook]);
+  const prevActive = prevLook !== null ? HERO_LOOKS[prevLook] : null;
   const shaderMotion = useRef<PhotoMotionState>({
     pointerX: 0.5,
     pointerY: 0.55,
@@ -205,10 +222,10 @@ export default function HeroPortrait({
     shaderMotion.current.pointerY = 1 - (y + 1) / 2;
     shaderMotion.current.active = 1;
     target.current = {
-      tiltY: Math.max(-1, Math.min(1, x)) * 5,
-      tiltX: Math.max(-1, Math.min(1, -y)) * 3,
-      shiftX: Math.max(-1, Math.min(1, x)) * 8,
-      shiftY: Math.max(-1, Math.min(1, y)) * 5,
+      tiltY: Math.max(-1, Math.min(1, x)) * 7,
+      tiltX: Math.max(-1, Math.min(1, -y)) * 4,
+      shiftX: Math.max(-1, Math.min(1, x)) * 12,
+      shiftY: Math.max(-1, Math.min(1, y)) * 7,
     };
     ensureLoop();
   };
@@ -303,6 +320,19 @@ export default function HeroPortrait({
         className="absolute inset-0 block will-change-transform"
         style={{ transform: "scale(1.045)" }}
       >
+        {prevActive && (
+          <Image
+            src={prevActive.src}
+            alt=""
+            width={prevActive.width}
+            height={prevActive.height}
+            unoptimized
+            draggable={false}
+            aria-hidden
+            style={{ objectPosition: prevActive.objectPosition }}
+            className="look-fade pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+        )}
         <Image
           key={active.src}
           src={active.src}

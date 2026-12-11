@@ -193,7 +193,7 @@ export default function Nav() {
             type="button"
             onClick={() => setLang(lang === "en" ? "id" : "en")}
             aria-label={`${t.langLabel}: ${lang === "en" ? "English" : "Bahasa Indonesia"}`}
-            className={`flex min-h-11 items-center px-2 font-grotesk text-sm font-extrabold transition-colors hover:text-accent-strong ${
+            className={`flex min-h-11 min-w-11 items-center justify-center px-2 font-grotesk text-sm font-extrabold transition-colors hover:text-accent-strong ${
               onCover ? "text-paper/85" : "text-ink/75"
             }`}
           >

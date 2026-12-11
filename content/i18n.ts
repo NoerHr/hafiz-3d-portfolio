@@ -69,6 +69,8 @@ const en = {
   worksGalleryLabel: "Interactive project gallery",
   worksNoWebgl:
     "WebGL is unavailable, so the interactive gallery is off. The complete project index below contains the same work.",
+  worksGalleryStatic:
+    "Reduced motion is on, so the gallery is shown as a calm index instead of the 3D arc. Select a project to open its case study.",
   caseContext: "Context",
   caseProblem: "Problem and objective",
   caseProcess: "Process and reasoning",
@@ -182,6 +184,8 @@ const id: Dict = {
   worksGalleryLabel: "Galeri project interaktif",
   worksNoWebgl:
     "WebGL tidak tersedia, jadi galeri interaktif dimatikan. Indeks project lengkap di bawah berisi karya yang sama.",
+  worksGalleryStatic:
+    "Reduced motion aktif, jadi galeri ditampilkan sebagai indeks tenang, bukan arc 3D. Pilih project untuk membuka studi kasusnya.",
   caseContext: "Konteks",
   caseProblem: "Masalah dan tujuan",
   caseProcess: "Proses dan alasan",
