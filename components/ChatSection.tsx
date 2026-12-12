@@ -10,6 +10,16 @@ const MAX_BODY = 500;
 const RATE_LIMIT_MS = 5000;
 const HISTORY_LIMIT = 50;
 const KEEP_DAYS = 30;
+const LOAD_TIMEOUT_MS = 10000;
+
+function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
+  return Promise.race([
+    Promise.resolve(promise),
+    new Promise<never>((_, reject) =>
+      window.setTimeout(() => reject(new Error("timeout")), ms),
+    ),
+  ]);
+}
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -108,31 +118,39 @@ export default function ChatSection() {
     const since = new Date(
       Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000,
     ).toISOString();
-    const { data, error } = await supabase
-      .from("messages")
-      .select("id, user_id, username, avatar_url, body, created_at")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(HISTORY_LIMIT);
-    if (error) {
+    try {
+      const { data, error } = await withTimeout(
+        supabase
+          .from("messages")
+          .select("id, user_id, username, avatar_url, body, created_at")
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .limit(HISTORY_LIMIT),
+        LOAD_TIMEOUT_MS,
+      );
+      if (error) throw error;
+      loadedOnceRef.current = true;
+      setMessages([...(data as ChatMessage[])].reverse());
+      setLoadState("ready");
+      requestAnimationFrame(() => scrollToBottom(false));
+    } catch {
       if (!loadedOnceRef.current) setLoadState("error");
-      return;
     }
-    loadedOnceRef.current = true;
-    setMessages([...(data as ChatMessage[])].reverse());
-    setLoadState("ready");
-    requestAnimationFrame(() => scrollToBottom(false));
   }, [scrollToBottom]);
 
   useEffect(() => {
     void loadMessages();
-    void supabase.auth
-      .getSession()
-      .then(({ data }) => setSession(data.session));
+    void withTimeout(supabase.auth.getSession(), LOAD_TIMEOUT_MS)
+      .then(({ data }) => setSession(data.session))
+      .catch(() => {
+        // Session lookup failed or timed out. Stay signed out in the UI;
+        // onAuthStateChange below still delivers a session if one arrives.
+      });
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === "SIGNED_IN") void loadMessages();
     });
     const channel = supabase
       .channel("portfolio-chat")
@@ -150,7 +168,13 @@ export default function ChatSection() {
           }
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        // Realtime is an enhancement only. Reading and sending keep working
+        // over REST when the channel errors or times out.
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.warn(`Chat realtime offline: ${status}`);
+        }
+      });
     return () => {
       subscription.unsubscribe();
       void supabase.removeChannel(channel);
@@ -192,21 +216,29 @@ export default function ChatSection() {
     setSending(true);
     setSendError(null);
     const { username, avatarUrl } = identityOf(session);
-    const { data, error } = await supabase
-      .from("messages")
-      .insert({
-        user_id: session.user.id,
-        username,
-        avatar_url: avatarUrl,
-        body: body.slice(0, MAX_BODY),
-      })
-      .select("id, user_id, username, avatar_url, body, created_at")
-      .single();
-    setSending(false);
-    if (error) {
+    let data: ChatMessage | null = null;
+    try {
+      const result = await withTimeout(
+        supabase
+          .from("messages")
+          .insert({
+            user_id: session.user.id,
+            username,
+            avatar_url: avatarUrl,
+            body: body.slice(0, MAX_BODY),
+          })
+          .select("id, user_id, username, avatar_url, body, created_at")
+          .single(),
+        LOAD_TIMEOUT_MS,
+      );
+      if (result.error) throw result.error;
+      data = result.data as ChatMessage;
+    } catch {
+      setSending(false);
       setSendError(t.chatSendError);
       return;
     }
+    setSending(false);
     lastSentRef.current = Date.now();
     setWaitSeconds(RATE_LIMIT_MS / 1000);
     setDraft("");
