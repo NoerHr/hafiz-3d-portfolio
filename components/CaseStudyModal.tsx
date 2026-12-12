@@ -26,10 +26,12 @@ export default function CaseStudyModal({
      parent unmounts, so the modal never vanishes in one frame. */
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const close = () => {
     if (closing) return;
     setClosing(true);
-    closeTimer.current = window.setTimeout(onClose, 220);
+    closeTimer.current = window.setTimeout(() => onCloseRef.current(), 220);
   };
 
   useEffect(() => {
@@ -50,9 +52,11 @@ export default function CaseStudyModal({
       if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
       restoreRef.current?.focus();
     };
-    // close is stable enough for this mount-only effect.
+    // Mount-only: parents may pass a fresh onClose identity per render
+    // (the game HUD polls), and re-running this effect would clear the
+    // pending close timer before the modal ever unmounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onClose]);
+  }, []);
 
   return (
     <div

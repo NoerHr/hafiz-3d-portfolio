@@ -64,7 +64,7 @@ export default function Playground() {
               >
                 {t.playgroundPlay}
               </button>
-              <dl className="mt-12 grid grid-cols-3 border-y border-paper/25 lg:mt-auto">
+              <dl className="mt-12 grid grid-cols-4 border-y border-paper/25 lg:mt-auto">
                 <div className="py-4">
                   <dt className="font-display text-4xl font-semibold">5</dt>
                   <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
@@ -75,6 +75,12 @@ export default function Playground() {
                   <dt className="font-display text-4xl font-semibold">5</dt>
                   <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
                     Checkpoints
+                  </dd>
+                </div>
+                <div className="border-l border-paper/25 px-4 py-4">
+                  <dt className="font-display text-4xl font-semibold">3</dt>
+                  <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
+                    Race laps
                   </dd>
                 </div>
                 <div className="border-l border-paper/25 px-4 py-4">

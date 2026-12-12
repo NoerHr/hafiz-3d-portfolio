@@ -79,7 +79,7 @@ const en = {
   close: "Close",
   playgroundHeading: "Project plaza",
   playgroundIntro:
-    "A small driving exercise built into the portfolio. Visit five project stands, collect five checkpoints, and finish at the contact gate.",
+    "A small driving exercise built into the portfolio. Visit five project stands, collect five checkpoints, finish at the contact gate, or take the race portal on the east side and race three rivals over three laps.",
   playgroundPlay: "Enter the plaza",
   playgroundControls: "Controls",
   playgroundNote:
@@ -93,7 +93,18 @@ const en = {
   gameGateChat: "Continue to contact",
   gameGateKeep: "Keep driving",
   gameStartHint:
-    "Drive with WASD or the arrow keys. Visit a stand to open its project.",
+    "Drive with WASD or the arrow keys. Visit a stand, or take the RACE portal on the east side.",
+  gameRacePortal: "Race portal",
+  gameBackPlaza: "Back to plaza",
+  gameLap: "Lap",
+  gamePosition: "Position",
+  gameRaceGo: "GO!",
+  gameRaceAgain: "Race again",
+  gameRaceFinish: "Race finished",
+  gameRaceBest: "Best race",
+  gameRaceNewBest: "New best race time",
+  gameLapToast: "Lap",
+  gameFinalLap: "Final lap",
   gameNoWebgl:
     "WebGL is unavailable, so the plaza cannot start. The project index above contains the same case studies.",
   gameRestart: "Restart",
@@ -210,7 +221,7 @@ const id: Dict = {
   close: "Tutup",
   playgroundHeading: "Project plaza",
   playgroundIntro:
-    "Latihan mengemudi kecil di dalam portfolio. Kunjungi lima stand project, kumpulkan lima checkpoint, lalu selesai di gerbang kontak.",
+    "Latihan mengemudi kecil di dalam portfolio. Kunjungi lima stand project, kumpulkan lima checkpoint, selesai di gerbang kontak, atau masuk portal balapan di sisi timur dan balapan melawan tiga rival selama tiga lap.",
   playgroundPlay: "Masuk plaza",
   playgroundControls: "Kontrol",
   playgroundNote:
@@ -224,7 +235,18 @@ const id: Dict = {
   gameGateChat: "Lanjut ke kontak",
   gameGateKeep: "Tetap mengemudi",
   gameStartHint:
-    "Mengemudi dengan WASD atau tombol panah. Kunjungi stand untuk membuka project.",
+    "Mengemudi dengan WASD atau tombol panah. Kunjungi stand, atau masuk portal BALAPAN di sisi timur.",
+  gameRacePortal: "Portal balapan",
+  gameBackPlaza: "Kembali ke plaza",
+  gameLap: "Lap",
+  gamePosition: "Posisi",
+  gameRaceGo: "JALAN!",
+  gameRaceAgain: "Balapan lagi",
+  gameRaceFinish: "Balapan selesai",
+  gameRaceBest: "Balapan terbaik",
+  gameRaceNewBest: "Waktu balapan terbaik baru",
+  gameLapToast: "Lap",
+  gameFinalLap: "Lap terakhir",
   gameNoWebgl:
     "WebGL tidak tersedia, jadi plaza tidak bisa dimulai. Indeks project di atas berisi studi kasus yang sama.",
   gameRestart: "Ulangi",

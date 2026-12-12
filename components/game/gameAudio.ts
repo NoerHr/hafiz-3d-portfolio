@@ -139,3 +139,24 @@ export function gateSound(): void {
   tone(392, 392, 0.16, "sine", 0.16);
   tone(587, 587, 0.26, "sine", 0.16, 0.15);
 }
+
+/** Portal teleport: rising sweep with a shimmer tail. */
+export function teleportSound(): void {
+  tone(280, 1240, 0.42, "sine", 0.18);
+  tone(560, 1860, 0.42, "triangle", 0.08, 0.05);
+  tone(1240, 1240, 0.18, "sine", 0.1, 0.4);
+}
+
+/** Race countdown beep; the GO beep is higher and longer. */
+export function countBeep(go: boolean): void {
+  if (go) tone(880, 880, 0.45, "square", 0.1);
+  else tone(440, 440, 0.16, "square", 0.09);
+}
+
+/** Race finish: little podium arpeggio. */
+export function finishSound(): void {
+  tone(523, 523, 0.16, "triangle", 0.16);
+  tone(659, 659, 0.16, "triangle", 0.16, 0.14);
+  tone(784, 784, 0.16, "triangle", 0.16, 0.28);
+  tone(1046, 1046, 0.4, "triangle", 0.18, 0.42);
+}

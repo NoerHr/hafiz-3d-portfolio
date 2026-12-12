@@ -9,7 +9,10 @@ import GameScene from "@/components/game/GameScene";
 import {
   BEST_KEY,
   CHECKPOINTS,
+  RACE_BEST_KEY,
+  RACE_LAPS,
   formatTime,
+  type GameCommand,
   type GameInput,
   type HudState,
 } from "@/components/game/gameWorld";
@@ -46,7 +49,7 @@ function webglAvailable(): boolean {
 const JOY_RADIUS = 44; // px — joystick travel
 
 export default function GameCanvas({ onExit }: { onExit: () => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const wrapRef = useRef<HTMLDivElement>(null);
   const joyRef = useRef<HTMLDivElement>(null);
   const joyPointer = useRef<number | null>(null);
@@ -68,6 +71,21 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     started: false,
     bearing: 0,
     bearingToGate: false,
+    mode: "plaza",
+    portalBearing: 0,
+    racePhase: null,
+    countdown: 0,
+    lap: 1,
+    position: 1,
+    raceTime: 0,
+    raceBest: null,
+    finalPosition: null,
+    trackBearing: 0,
+  });
+  const command = useRef<GameCommand>({
+    enterRace: false,
+    exitRace: false,
+    restartRace: false,
   });
   const gateArmed = useRef(true);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,13 +99,20 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [joy, setJoy] = useState({ x: 0, y: 0 });
+  const [flashKey, setFlashKey] = useState(0);
+  const [finish, setFinish] = useState<{
+    position: number;
+    time: number;
+    newBest: boolean;
+  } | null>(null);
   const [noWebgl] = useState(
     () => typeof window !== "undefined" && !webglAvailable(),
   );
 
   const modalProject = projects.find((p) => p.id === modalId) ?? null;
   // Pause the render loop when off-screen, tab hidden, or a dialog is open.
-  const active = inView && tabVisible && !modalProject && !gateOpen && !noWebgl;
+  const active =
+    inView && tabVisible && !modalProject && !gateOpen && !finish && !noWebgl;
 
   const showToast = useCallback((msg: string) => {
     setToast({ id: Date.now(), msg });
@@ -105,14 +130,17 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     setJoy({ x: 0, y: 0 });
   }, []);
 
-  // Best time: localStorage only .
+  // Best times: localStorage only.
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(BEST_KEY);
       const v = raw ? Number(raw) : NaN;
       if (Number.isFinite(v) && v > 0) hud.current.best = v;
+      const rawRace = window.localStorage.getItem(RACE_BEST_KEY);
+      const rv = rawRace ? Number(rawRace) : NaN;
+      if (Number.isFinite(rv) && rv > 0) hud.current.raceBest = rv;
     } catch {
-      /* no storage — best just lives for this session */
+      /* no storage, best just lives for this session */
     }
   }, []);
 
@@ -189,6 +217,44 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     setGateOpen(true);
   }, [resetInput]);
 
+  const onTeleport = useCallback(
+    (_mode: "plaza" | "race") => {
+      resetInput();
+      setFinish(null);
+      setFlashKey((k) => k + 1);
+    },
+    [resetInput],
+  );
+
+  const onLap = useCallback(
+    (lap: number) => {
+      showToast(
+        lap >= RACE_LAPS
+          ? t.gameFinalLap
+          : `${t.gameLapToast} ${lap}/${RACE_LAPS}`,
+      );
+    },
+    [showToast, t.gameFinalLap, t.gameLapToast],
+  );
+
+  const onRaceFinish = useCallback(
+    (position: number, time: number) => {
+      resetInput();
+      const prev = hud.current.raceBest;
+      const newBest = prev === null || time < prev;
+      if (newBest) {
+        hud.current.raceBest = time;
+        try {
+          window.localStorage.setItem(RACE_BEST_KEY, String(time));
+        } catch {
+          /* ignore */
+        }
+      }
+      setFinish({ position, time, newBest });
+    },
+    [resetInput],
+  );
+
   // --- keyboard ------------------------------------------------------------
 
   useEffect(() => {
@@ -203,7 +269,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
       input.current.steer = left ? -1 : right ? 1 : 0;
     };
     const onDown = (e: KeyboardEvent) => {
-      if (modalId || gateOpen) return; // modal/gate dialog owns the keys
+      if (modalId || gateOpen || finish) return; // dialog owns the keys
       if (
         e.code === "ArrowUp" ||
         e.code === "ArrowDown" ||
@@ -239,7 +305,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [modalId, gateOpen, noWebgl, onExit, resetInput]);
+  }, [modalId, gateOpen, finish, noWebgl, onExit, resetInput]);
 
   // --- touch joystick ------------------------------------------------------
 
@@ -270,6 +336,11 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
 
   const restart = () => {
     resetInput();
+    setFinish(null);
+    if (hud.current.mode === "race") {
+      command.current.restartRace = true;
+      return;
+    }
     setModalId(null);
     setGateOpen(false);
     gateArmed.current = true;
@@ -283,6 +354,16 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
       started: false,
       bearing: 0,
       bearingToGate: false,
+      mode: "plaza",
+      portalBearing: 0,
+      racePhase: null,
+      countdown: 0,
+      lap: 1,
+      position: 1,
+      raceTime: 0,
+      raceBest: hud.current.raceBest,
+      finalPosition: null,
+      trackBearing: 0,
     };
     setHudView({ ...hud.current });
     setRunKey((k) => k + 1); // remount the scene for a fresh run
@@ -332,45 +413,147 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
               key={runKey}
               input={input}
               hud={hud}
+              command={command}
               active={active}
               gateArmed={gateArmed}
+              lang={lang}
               onStand={onStand}
               onCheckpoint={onCheckpoint}
               onAllCheckpoints={onAllCheckpoints}
               onGate={onGate}
+              onTeleport={onTeleport}
+              onLap={onLap}
+              onRaceFinish={onRaceFinish}
             />
           </div>
 
+          {/* Teleport flash overlay */}
+          {flashKey > 0 && (
+            <div
+              key={flashKey}
+              aria-hidden
+              className="teleport-flash pointer-events-none absolute inset-0 z-10 bg-[#9fc7b8]"
+            />
+          )}
+
+          {/* Countdown / GO overlay */}
+          {hudView.mode === "race" &&
+            (hudView.racePhase === "countdown" ||
+              (hudView.racePhase === "racing" && hudView.countdown === 0 && hudView.raceTime < 1)) && (
+              <p
+                key={hudView.countdown}
+                aria-live="polite"
+                className="countdown-pop pointer-events-none absolute left-1/2 top-1/2 z-10 font-display text-7xl font-bold text-paper drop-shadow-[0_4px_18px_rgb(16_47_42/0.8)] sm:text-8xl"
+              >
+                {hudView.racePhase === "countdown"
+                  ? hudView.countdown
+                  : t.gameRaceGo}
+              </p>
+            )}
+
           {/* HUD — top left: speed / checkpoints / time / best */}
-          <div className="pointer-events-none absolute left-3 top-3 flex max-w-[58%] flex-wrap gap-1.5 sm:max-w-none sm:gap-2">
+          {/* HUD top left: plaza stats, or race position/lap/time */}
+          <div className="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-9.75rem)] flex-wrap gap-1.5 sm:max-w-none sm:gap-2">
             <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
               {hudView.speedKmh} km/h
             </span>
-            <span
-              key={hudView.checkpoints}
-              className="hud-pop rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper"
-            >
-              Checkpoints {hudView.checkpoints}/{CHECKPOINTS.length}
-            </span>
-            <span className="hidden rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper min-[480px]:block">
-              Time {formatTime(hudView.time)}
-            </span>
-            {hudView.started && (
-              <span className="flex items-center gap-1.5 rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+            {hudView.mode === "race" ? (
+              <>
                 <span
-                  aria-hidden
-                  className="inline-block text-[#f0a37f] transition-transform duration-150"
-                  style={{ transform: `rotate(${hudView.bearing}rad)` }}
+                  key={hudView.position}
+                  className="hud-pop rounded-md border border-accent bg-accent px-3 py-2 text-sm font-bold text-on-accent"
                 >
-                  ↑
+                  {t.gamePosition} {hudView.position}/4
                 </span>
-                {hudView.bearingToGate ? "Gate" : "Next"}
-              </span>
-            )}
-            {hudView.best !== null && (
-              <span className="rounded-md border border-accent bg-pine-deep/88 px-3 py-2 text-sm font-bold text-[#f0a37f]">
-                Best {formatTime(hudView.best)}
-              </span>
+                <span
+                  key={`lap-${hudView.lap}`}
+                  className="hud-pop rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper"
+                >
+                  {t.gameLap} {hudView.lap}/{RACE_LAPS}
+                </span>
+                <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+                  {formatTime(hudView.raceTime)}
+                </span>
+                <span className="flex items-center gap-1.5 rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+                  <span
+                    aria-hidden
+                    data-track-bearing={hudView.trackBearing.toFixed(3)}
+                    className="inline-block text-[#f0a37f] transition-transform duration-150"
+                    style={{
+                      transform: `rotate(${hudView.trackBearing}rad)`,
+                    }}
+                  >
+                    ↑
+                  </span>
+                  {t.gameLap}
+                </span>
+                {hudView.raceBest !== null && (
+                  <span className="hidden rounded-md border border-accent bg-pine-deep/88 px-3 py-2 text-sm font-bold text-[#f0a37f] min-[560px]:block">
+                    {t.gameRaceBest} {formatTime(hudView.raceBest)}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    command.current.exitRace = true;
+                  }}
+                  className="pointer-events-auto flex min-h-11 items-center rounded-md border border-paper/35 bg-pine-deep/88 px-3 text-sm font-bold text-paper transition-colors hover:bg-accent hover:text-on-accent"
+                >
+                  ← {t.gameBackPlaza}
+                </button>
+              </>
+            ) : (
+              <>
+                <span
+                  key={hudView.checkpoints}
+                  className="hud-pop rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper"
+                >
+                  Checkpoints {hudView.checkpoints}/{CHECKPOINTS.length}
+                </span>
+                <span className="hidden rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper min-[480px]:block">
+                  Time {formatTime(hudView.time)}
+                </span>
+                {hudView.started && (
+                  <span className="flex items-center gap-1.5 rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+                    <span
+                      aria-hidden
+                      className="inline-block text-[#f0a37f] transition-transform duration-150"
+                      style={{ transform: `rotate(${hudView.bearing}rad)` }}
+                    >
+                      ↑
+                    </span>
+                    {hudView.bearingToGate ? "Gate" : "Next"}
+                  </span>
+                )}
+                {hudView.best !== null && (
+                  <span className="rounded-md border border-accent bg-pine-deep/88 px-3 py-2 text-sm font-bold text-[#f0a37f]">
+                    Best {formatTime(hudView.best)}
+                  </span>
+                )}
+                {/* Portal chip: compass to the portal + tap to teleport.
+                    The drive-through portal is the main route; this is the
+                    discoverable alternative for touch players. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    command.current.enterRace = true;
+                  }}
+                  aria-label={t.gameRacePortal}
+                  className="pointer-events-auto flex min-h-11 items-center gap-1.5 rounded-md border border-accent bg-accent px-3 text-sm font-bold text-on-accent transition-opacity hover:opacity-90"
+                >
+                  <span
+                    aria-hidden
+                    data-portal-bearing={hudView.portalBearing.toFixed(3)}
+                    className="inline-block transition-transform duration-150"
+                    style={{
+                      transform: `rotate(${hudView.portalBearing}rad)`,
+                    }}
+                  >
+                    ↑
+                  </span>
+                  {t.gameRacePortal}
+                </button>
+              </>
             )}
             {hudView.boosting && (
               <span className="hud-pop rounded-md bg-accent px-3 py-2 text-sm font-bold text-on-accent">
@@ -410,8 +593,8 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
             </button>
           </div>
 
-          {/* Start hint — until the first throttle input */}
-          {!hudView.started && !toast && (
+          {/* Start hint, plaza only, until the first throttle input */}
+          {hudView.mode === "plaza" && !hudView.started && !toast && (
             <p className="pointer-events-none absolute bottom-44 left-1/2 md:bottom-24 w-max max-w-[90%] -translate-x-1/2 rounded-md border border-paper/25 bg-pine-deep/88 px-4 py-2 text-center text-sm font-bold text-paper">
               {t.gameStartHint}
             </p>
@@ -528,6 +711,62 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
                     className="btn-secondary min-h-12 justify-center px-6"
                   >
                     {t.gameGateKeep}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Race finish panel */}
+          {finish && (
+            <div
+              className="modal-backdrop absolute inset-0 z-20 flex items-center justify-center bg-pine-deep/72 p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.gameRaceFinish}
+            >
+              <div className="modal-panel w-full max-w-sm border border-line bg-canvas p-6 text-center text-ink shadow-[0_24px_60px_rgb(16_47_42/0.35)]">
+                <p className="eyebrow text-accent-strong">
+                  {t.gameRaceFinish}
+                </p>
+                <p className="mt-2 font-display text-6xl font-bold tracking-[-0.02em]">
+                  {finish.position}
+                  <span className="text-3xl text-muted">/4</span>
+                </p>
+                <p className="mt-2 text-base font-bold">
+                  {formatTime(finish.time)}
+                </p>
+                {finish.newBest ? (
+                  <p className="mt-1 text-sm font-bold text-accent-strong">
+                    {t.gameRaceNewBest}
+                  </p>
+                ) : (
+                  hudView.raceBest !== null && (
+                    <p className="mt-1 text-sm text-muted">
+                      {t.gameRaceBest} {formatTime(hudView.raceBest)}
+                    </p>
+                  )
+                )}
+                <div className="mt-5 flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFinish(null);
+                      command.current.restartRace = true;
+                    }}
+                    className="btn-primary min-h-12 justify-center px-6"
+                  >
+                    {t.gameRaceAgain}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFinish(null);
+                      command.current.exitRace = true;
+                    }}
+                    className="btn-secondary min-h-12 justify-center px-6"
+                  >
+                    {t.gameBackPlaza}
                   </button>
                 </div>
               </div>
