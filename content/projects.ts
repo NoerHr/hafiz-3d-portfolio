@@ -60,13 +60,13 @@ export const projects: Project[] = [
   },
   {
     id: "task-management",
-    title: "Task Management / Design OS",
+    title: "Marketing Task Management",
     tagline:
-      "A task management web app with dashboard, kanban board, approval inbox, calendar, notifications.",
-    stack: ["React", "TypeScript", "Tailwind CSS"],
+      "A marketing task management web app with dashboard, kanban board, approval inbox, calendar, and reminders. Live on Vercel.",
+    stack: ["React", "TypeScript", "Tailwind CSS", "Prisma"],
     linkKind: "live",
     linkLabel: "Live demo",
-    link: "https://noerhr.github.io/tmanagement-1/",
+    link: "https://marketing-task-app.vercel.app/",
     skills: [
       "typescript",
       "react",
@@ -78,12 +78,15 @@ export const projects: Project[] = [
     ],
     caseStudy: {
       context:
-        "A personal task-management app ('Design OS') that puts dashboard, kanban board, approval inbox, calendar and notifications in one place.",
-      problem: TBD,
+        "A task management app for a marketing team, planned with a full design spec first (SRS, user flows, ERD) and then built as a real full-stack app: React front end, API backend with Prisma, deployed on Vercel.",
+      problem:
+        "Marketing tasks, approvals, and deadlines were scattered, with no single board to see what is due, who owns it, and what is waiting for approval.",
       process:
-        "Dashboard + kanban board + approval inbox + calendar + notifications, built in React + TypeScript + Tailwind CSS.",
-      evidence: "Working app in the repo; build verified.",
-      results: TBD,
+        "I wrote the product spec first, then built the app from it: dashboard, kanban board with approval inbox, calendar, notifications, and a daily reminder cron. React 19 + Vite + TypeScript front end, Prisma-backed API.",
+      evidence:
+        "Live app on Vercel; the spec documents (SRS, sequence diagrams, ERD, timeline) are kept alongside the code.",
+      results:
+        "A working full-stack task board that went from written spec to deployed product, instead of starting from a blank page.",
     },
   },
   {
