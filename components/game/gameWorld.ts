@@ -14,13 +14,13 @@ export const PLAZA_SIZE = 44; // 44×44 m plaza
 
 // ---- Physics (kinematic arcade — NO physics engine, SPEC §7.4) -------------
 
-export const ACCEL = 10; // m/s²
+export const ACCEL = 11.5; // m/s²
 export const MAX_SPEED = 14; // m/s forward
 export const MAX_REVERSE = 6; // m/s backward
 export const DRAG = 0.6; // /s on forward speed
-export const TURN_RATE = 1.9; // rad/s at full steer
-export const GRIP_NORMAL = 8; // /s — sideways velocity killed
-export const GRIP_BOOST = 2.5; // /s — drifty while boosting
+export const TURN_RATE = 2.15; // rad/s at full steer
+export const GRIP_NORMAL = 9; // /s — sideways velocity killed
+export const GRIP_BOOST = 3.1; // /s — drifty while boosting
 export const BOOST_MULT = 1.4; // +40% top speed
 export const BOOST_DURATION = 1.2; // s
 export const BOOST_COOLDOWN = 3.0; // s
@@ -110,6 +110,10 @@ export type HudState = {
   boosting: boolean;
   boostReady: boolean;
   started: boolean;
+  /** radians, screen-relative bearing to next checkpoint (0 = ahead) */
+  bearing: number;
+  /** true when all checkpoints collected: bearing points to gate */
+  bearingToGate: boolean;
 };
 
 export type GameInputRef = MutableRefObject<GameInput>;

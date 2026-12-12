@@ -57,6 +57,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
+    /* One 450ms color crossfade on toggle only. The class is removed
+       after, so normal hover/state transitions stay snappy and the
+       initial paint never animates. Reduced motion: CSS kills it. */
+    const root = document.documentElement;
+    root.classList.add("theme-animating");
+    window.setTimeout(() => root.classList.remove("theme-animating"), 480);
     applyTheme(theme === "dark" ? "light" : "dark");
   }, [theme, applyTheme]);
 

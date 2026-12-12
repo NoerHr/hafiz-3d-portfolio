@@ -32,6 +32,7 @@ export default function GalleryCanvas({
   const [inView, setInView] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
   const [hovered, setHovered] = useState(-1);
+  const [activeIndex, setActiveIndex] = useState(3);
   const [dragging, setDragging] = useState(false);
   const [noWebgl, setNoWebgl] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -177,6 +178,7 @@ export default function GalleryCanvas({
             apiRef={apiRef}
             onSelect={onSelect}
             onHover={setHovered}
+            onActive={setActiveIndex}
             active={active}
           />
         ) : (
@@ -192,7 +194,46 @@ export default function GalleryCanvas({
             hovered >= 0 ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
           }`}
         >
-          {hovered >= 0 ? projects[hovered].title : ""}
+          {hovered >= 0 ? `${projects[hovered].title} · ${t.worksCaseStudy}` : ""}
+        </div>
+
+        {/* Active project readout: index, title and stack crossfade
+            together when the centered card changes, so the gallery
+            reads as one coordinated move. Segments double as jump
+            controls and progress. */}
+        <div className="pointer-events-none absolute bottom-4 left-1/2 w-[min(26rem,72%)] -translate-x-1/2 text-center">
+          <div key={activeIndex} className="gallery-active-in">
+            <p className="eyebrow text-[#f0a37f]">
+              {String(activeIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+            </p>
+            <p className="mt-1 truncate font-display text-xl font-bold text-paper sm:text-2xl">
+              {projects[activeIndex].title}
+            </p>
+            <p className="mt-1 hidden truncate text-xs font-bold text-paper/70 sm:block">
+              {projects[activeIndex].stack.slice(0, 3).join(" · ")}
+            </p>
+          </div>
+          <div className="pointer-events-auto mt-3 flex items-center justify-center gap-1">
+            {projects.map((project, index) => (
+              <button
+                key={project.id}
+                type="button"
+                aria-label={`${project.title}`}
+                aria-current={index === activeIndex ? "true" : undefined}
+                onClick={() => apiRef.current?.goTo(index)}
+                className="flex min-h-11 min-w-11 items-center justify-center"
+              >
+                <span
+                  aria-hidden
+                  className={`gallery-seg block h-1 rounded-full ${
+                    index === activeIndex
+                      ? "w-9 bg-accent opacity-100"
+                      : "w-4 bg-paper/45 opacity-70 hover:opacity-100"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="absolute bottom-4 left-4 flex gap-2">
@@ -200,7 +241,7 @@ export default function GalleryCanvas({
             type="button"
             onClick={() => step(1)}
             aria-label={t.worksGalleryPrev}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-all hover:bg-accent hover:text-on-accent active:scale-90"
+            className="flex min-h-12 min-w-12 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-all hover:bg-accent hover:text-on-accent active:scale-90"
           >
             ←
           </button>
@@ -208,12 +249,12 @@ export default function GalleryCanvas({
             type="button"
             onClick={() => step(-1)}
             aria-label={t.worksGalleryNext}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-all hover:bg-accent hover:text-on-accent active:scale-90"
+            className="flex min-h-12 min-w-12 items-center justify-center rounded-md border border-paper/35 bg-pine-deep/85 text-xl text-paper transition-all hover:bg-accent hover:text-on-accent active:scale-90"
           >
             →
           </button>
         </div>
-        <p className="pointer-events-none absolute bottom-5 right-5 hidden max-w-xs text-right text-sm font-bold text-paper/80 sm:block">
+        <p className="pointer-events-none absolute right-5 top-4 hidden max-w-[11rem] text-right text-sm font-bold text-paper/80 lg:block">
           {t.worksGalleryHint}
         </p>
       </div>

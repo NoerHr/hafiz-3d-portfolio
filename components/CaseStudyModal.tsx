@@ -90,10 +90,11 @@ export default function CaseStudyModal({
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          {project.stack.map((item) => (
+          {project.stack.map((item, chipIndex) => (
             <span
               key={item}
-              className="rounded-sm border border-line px-2 py-1 text-xs font-bold text-ink/75"
+              style={{ animationDelay: `${0.05 + chipIndex * 0.045}s` }}
+              className="chip-in rounded-sm border border-line px-2 py-1 text-xs font-bold text-ink/75"
             >
               {item}
             </span>

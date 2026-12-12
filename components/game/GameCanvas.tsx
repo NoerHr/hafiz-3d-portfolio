@@ -66,6 +66,8 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
     boosting: false,
     boostReady: true,
     started: false,
+    bearing: 0,
+    bearingToGate: false,
   });
   const gateArmed = useRef(true);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -279,6 +281,8 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
       boosting: false,
       boostReady: true,
       started: false,
+      bearing: 0,
+      bearingToGate: false,
     };
     setHudView({ ...hud.current });
     setRunKey((k) => k + 1); // remount the scene for a fresh run
@@ -338,7 +342,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
           </div>
 
           {/* HUD — top left: speed / checkpoints / time / best */}
-          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
+          <div className="pointer-events-none absolute left-3 top-3 flex max-w-[58%] flex-wrap gap-1.5 sm:max-w-none sm:gap-2">
             <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
               {hudView.speedKmh} km/h
             </span>
@@ -348,9 +352,21 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
             >
               Checkpoints {hudView.checkpoints}/{CHECKPOINTS.length}
             </span>
-            <span className="rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+            <span className="hidden rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper min-[480px]:block">
               Time {formatTime(hudView.time)}
             </span>
+            {hudView.started && (
+              <span className="flex items-center gap-1.5 rounded-md border border-paper/25 bg-pine-deep/88 px-3 py-2 text-sm font-bold text-paper">
+                <span
+                  aria-hidden
+                  className="inline-block text-[#f0a37f] transition-transform duration-150"
+                  style={{ transform: `rotate(${hudView.bearing}rad)` }}
+                >
+                  ↑
+                </span>
+                {hudView.bearingToGate ? "Gate" : "Next"}
+              </span>
+            )}
             {hudView.best !== null && (
               <span className="rounded-md border border-accent bg-pine-deep/88 px-3 py-2 text-sm font-bold text-[#f0a37f]">
                 Best {formatTime(hudView.best)}
@@ -396,7 +412,7 @@ export default function GameCanvas({ onExit }: { onExit: () => void }) {
 
           {/* Start hint — until the first throttle input */}
           {!hudView.started && !toast && (
-            <p className="pointer-events-none absolute bottom-24 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-md border border-paper/25 bg-pine-deep/88 px-4 py-2 text-center text-sm font-bold text-paper">
+            <p className="pointer-events-none absolute bottom-44 left-1/2 md:bottom-24 w-max max-w-[90%] -translate-x-1/2 rounded-md border border-paper/25 bg-pine-deep/88 px-4 py-2 text-center text-sm font-bold text-paper">
               {t.gameStartHint}
             </p>
           )}

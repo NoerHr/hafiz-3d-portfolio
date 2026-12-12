@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LangProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import {
@@ -44,6 +44,22 @@ export default function Nav() {
   const [active, setActive] = useState("top");
   const [soundOn, setSoundOnState] = useState(false);
   const [progress, setProgress] = useState(0);
+  /* Sliding active underline: one indicator measured from the active
+     link, so moving between sections reads as travel, not blink. */
+  const linksRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState({ x: 0, w: 0, on: false });
+  useEffect(() => {
+    const measure = () => {
+      const wrap = linksRef.current;
+      if (!wrap) return;
+      const el = wrap.querySelector<HTMLElement>(`[data-nav-id="${active}"]`);
+      if (!el) { setIndicator((v) => ({ ...v, on: false })); return; }
+      setIndicator({ x: el.offsetLeft + 12, w: el.offsetWidth - 24, on: true });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active, lang]);
 
   useEffect(() => {
     setSoundOnState(!isMuted());
@@ -132,12 +148,13 @@ export default function Nav() {
           </span>
         </button>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div ref={linksRef} className="relative hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => (
             <button
               key={link.id}
               type="button"
               onClick={() => go(link.id)}
+              data-nav-id={link.id}
               aria-current={active === link.id ? "true" : undefined}
               className={`relative min-h-11 px-3 font-grotesk text-sm font-bold transition-colors ${
                 onCover
@@ -150,14 +167,17 @@ export default function Nav() {
               }`}
             >
               {t[link.key]}
-              <span
-                aria-hidden
-                className={`absolute inset-x-3 bottom-1 h-0.5 origin-left bg-accent transition-transform duration-300 ${
-                  active === link.id ? "scale-x-100" : "scale-x-0"
-                }`}
-              />
             </button>
           ))}
+          <span
+            aria-hidden
+            className="nav-indicator pointer-events-none absolute bottom-1 left-0 h-0.5 bg-accent"
+            style={{
+              width: indicator.w,
+              opacity: indicator.on ? 1 : 0,
+              transform: `translateX(${indicator.x}px)`,
+            }}
+          />
         </div>
 
         <div className="flex items-center gap-1">

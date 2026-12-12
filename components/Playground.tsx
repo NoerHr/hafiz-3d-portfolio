@@ -48,23 +48,23 @@ export default function Playground() {
         />
 
         {playing ? (
-          <div data-reveal="scale" className="mt-12">
+          <div className="game-enter mt-12">
             <GameCanvas onExit={() => setPlaying(false)} />
           </div>
         ) : (
-          <div className="mt-12 grid gap-10 lg:grid-cols-12">
-            <div data-reveal="row" className="lg:col-span-5">
+          <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-stretch">
+            <div data-reveal="row" className="flex flex-col lg:col-span-5">
               <p className="max-w-md text-lg leading-relaxed text-paper/82">
                 {t.playgroundNote}
               </p>
               <button
                 type="button"
                 onClick={play}
-                className="btn-accent mt-8 min-h-12 px-6"
+                className="btn-accent mb-12 mt-8 min-h-12 self-start px-6"
               >
                 {t.playgroundPlay}
               </button>
-              <dl className="mt-12 grid grid-cols-3 border-y border-paper/25">
+              <dl className="mt-12 grid grid-cols-3 border-y border-paper/25 lg:mt-auto">
                 <div className="py-4">
                   <dt className="font-display text-4xl font-semibold">5</dt>
                   <dd className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-paper/70">
@@ -89,9 +89,11 @@ export default function Playground() {
             <div data-reveal="wipe" className="arch-panel bg-pine-deep/55 px-6 pb-8 pt-8 lg:col-span-7 lg:px-8">
               <h3 className="eyebrow text-[#f0a37f]">{t.playgroundControls}</h3>
               <ul className="mt-4 border-t border-paper/25">
-                {CONTROLS.map(([key, action]) => (
+                {CONTROLS.map(([key, action], index) => (
                   <li
                     key={key}
+                    data-reveal="row"
+                    data-delay={index * 0.05}
                     className="flex min-h-12 items-center justify-between gap-4 border-b border-paper/25 py-3"
                   >
                     <kbd className="rounded-sm border border-paper/35 px-2 py-1 font-mono text-xs font-bold">

@@ -466,7 +466,7 @@ export default function ChatSection() {
             <p className="eyebrow text-accent-strong">Direct route</p>
             <a
               href="mailto:rzhafiz.n@gmail.com"
-              className="mt-4 flex min-h-11 items-center break-all font-display text-xl font-bold leading-tight tracking-[-0.02em] text-ink transition-colors hover:text-accent-strong sm:text-2xl"
+              className="mt-4 flex min-h-12 items-center break-all font-display text-xl font-bold leading-tight tracking-[-0.02em] text-ink transition-colors hover:text-accent-strong sm:text-2xl"
             >
               rzhafiz.n@gmail.com
             </a>

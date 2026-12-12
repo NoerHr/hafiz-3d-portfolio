@@ -43,15 +43,45 @@ export default function Hero() {
     scrollToSection(target);
   }, []);
 
+  /* Pointer parallax with spring smoothing: the target follows the
+     pointer, the rendered offset lerps toward it every frame, so the
+     portrait glides instead of snapping to each mousemove. The text
+     column counter-moves at a third of the distance for depth. */
+  const pointerTarget = useRef({ x: 0, y: 0 });
+  const pointerCurrent = useRef({ x: 0, y: 0 });
+  const pointerRaf = useRef(0);
+  const pointerLoop = useCallback(() => {
+    const section = sectionRef.current;
+    const cur = pointerCurrent.current;
+    const tgt = pointerTarget.current;
+    cur.x += (tgt.x - cur.x) * 0.085;
+    cur.y += (tgt.y - cur.y) * 0.085;
+    if (section) {
+      section.style.setProperty("--hero-x", `${cur.x.toFixed(2)}px`);
+      section.style.setProperty("--hero-y", `${cur.y.toFixed(2)}px`);
+      section.style.setProperty("--hero-text-x", `${(-cur.x * 0.35).toFixed(2)}px`);
+      section.style.setProperty("--hero-text-y", `${(-cur.y * 0.35).toFixed(2)}px`);
+    }
+    if (Math.abs(tgt.x - cur.x) > 0.05 || Math.abs(tgt.y - cur.y) > 0.05) {
+      pointerRaf.current = requestAnimationFrame(pointerLoop);
+    } else {
+      pointerRaf.current = 0;
+    }
+  }, []);
   const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     const section = sectionRef.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!section || event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = section.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
     const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    section.style.setProperty("--hero-x", `${x * 8}px`);
-    section.style.setProperty("--hero-y", `${y * 6}px`);
+    pointerTarget.current = { x: x * 9, y: y * 7 };
+    if (!pointerRaf.current) pointerRaf.current = requestAnimationFrame(pointerLoop);
   };
+  const onPointerLeave = () => {
+    pointerTarget.current = { x: 0, y: 0 };
+    if (!pointerRaf.current) pointerRaf.current = requestAnimationFrame(pointerLoop);
+  };
+  useEffect(() => () => cancelAnimationFrame(pointerRaf.current), []);
 
   /* Scroll parallax for the portrait only: it drifts down a little and
      settles smaller as the hero leaves, so the first scroll has a
@@ -78,6 +108,9 @@ export default function Hero() {
          half as far, so the two layers separate slightly on scroll
          instead of moving as one flat card. */
       section.style.setProperty("--hero-offset-y", `${(-drift * 0.5).toFixed(1)}px`);
+      /* Text leaves slower than the portrait (it rises while the photo
+         sinks), so the two columns separate at different speeds. */
+      section.style.setProperty("--hero-text-scroll-y", `${(-Math.min(scrolled * 0.045, 18)).toFixed(1)}px`);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -89,12 +122,16 @@ export default function Hero() {
       ref={sectionRef}
       id="top"
       onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       className="bg-canvas pb-16 pt-24 text-ink lg:pb-20 lg:pt-32"
-      style={{ "--hero-x": "0px", "--hero-y": "0px", "--hero-scroll-y": "0px", "--hero-scale": "1", "--hero-offset-y": "0px" } as React.CSSProperties}
+      style={{ "--hero-x": "0px", "--hero-y": "0px", "--hero-scroll-y": "0px", "--hero-scale": "1", "--hero-offset-y": "0px", "--hero-text-x": "0px", "--hero-text-y": "0px", "--hero-text-scroll-y": "0px" } as React.CSSProperties}
     >
       <div className="section-shell">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
+          <div
+            className="will-change-transform lg:col-span-5"
+            style={{ transform: "translate3d(var(--hero-text-x), calc(var(--hero-text-y) + var(--hero-text-scroll-y)), 0)" }}
+          >
             <p className="hero-enter flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-muted">
               <span className="text-accent-strong">{t.heroKicker}</span>
               <span aria-hidden className="text-line">|</span>
@@ -110,11 +147,11 @@ export default function Hero() {
               {t.heroRoleLine}
             </p>
 
-            <ul className="hero-enter hero-enter-delay-2 mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
               {[t.heroContext1, t.heroContext2, t.heroContext3].map((item, index) => {
                 const active = index === contextIndex;
                 return (
-                  <li key={item}>
+                  <li key={item} className="chip-in" style={{ animationDelay: `${0.34 + index * 0.09}s` }}>
                     <button
                       type="button"
                       aria-pressed={active}
@@ -135,7 +172,7 @@ export default function Hero() {
 
           <div className="order-2 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
             <div
-              className="relative mx-auto w-full max-w-[26rem] transition-transform duration-300 ease-out lg:ml-auto"
+              className="relative mx-auto w-full max-w-[26rem] will-change-transform lg:ml-auto"
               style={{ transform: "translate3d(var(--hero-x), calc(var(--hero-y) + var(--hero-scroll-y)), 0) scale(var(--hero-scale))" }}
             >
               {/* Thin arch-matched offset: same arch shape, 6px, 60%

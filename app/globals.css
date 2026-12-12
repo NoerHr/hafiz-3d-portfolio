@@ -226,11 +226,11 @@ button:disabled {
   transform: scaleX(0);
 }
 
-.hero-enter-delay-1 { animation-delay: 0.3s; }
-.hero-enter-delay-2 { animation-delay: 0.42s; }
-.hero-enter-delay-3 { animation-delay: 0.55s; }
-.hero-enter-delay-4 { animation-delay: 0.68s; }
-.hero-enter-delay-5 { animation-delay: 0.8s; }
+.hero-enter-delay-1 { animation-delay: 0.24s; }
+.hero-enter-delay-2 { animation-delay: 0.34s; }
+.hero-enter-delay-3 { animation-delay: 0.44s; }
+.hero-enter-delay-4 { animation-delay: 0.52s; }
+.hero-enter-delay-5 { animation-delay: 0.6s; }
 
 @keyframes look-scale {
   from { transform: scale(1.035); }
@@ -389,15 +389,15 @@ button:disabled {
 
 .hero-name-line > span {
   display: block;
-  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-name-line:nth-child(2) > span {
-  animation-delay: 0.18s;
+  animation-delay: 0.12s;
 }
 
 .hero-enter {
-  animation: hero-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-enter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-enter-delay {
@@ -405,7 +405,7 @@ button:disabled {
 }
 
 .portrait-enter {
-  animation: portrait-enter 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  animation: portrait-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 @keyframes hero-rise {
@@ -472,7 +472,7 @@ button:disabled {
 }
 
 .modal-panel {
-  animation: modal-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modal-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes fade-in {
@@ -483,7 +483,7 @@ button:disabled {
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(1.5rem) scale(0.985);
+    transform: translateY(2rem) scale(0.955);
   }
   to {
     opacity: 1;
@@ -511,6 +511,70 @@ button:disabled {
 .project-row:hover::before,
 .project-row:focus-within::before {
   transform: scaleY(1);
+}
+
+/* ---- Motion pass 3 (12 Dec 2026): coordinated, purpose-first.
+   Gallery active title/index crossfade so project change reads as one
+   move; nav underline slides between sections instead of blinking;
+   timeline line draws with scroll to show chronology; theme colors
+   crossfade once on toggle; game canvas rises in like entering a
+   stage. Transform/opacity/clip only, nothing loops. */
+@keyframes gallery-active-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gallery-active-in {
+  animation: gallery-active-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gallery-seg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, opacity 0.25s ease;
+}
+.nav-indicator {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.theme-animating .theme-scope,
+.theme-animating .theme-scope *,
+.theme-animating .theme-scope *::before,
+.theme-animating .theme-scope *::after {
+  transition-property: background-color, border-color, color, fill, stroke !important;
+  transition-duration: 0.45s !important;
+  transition-timing-function: ease !important;
+}
+.timeline-line {
+  transform-origin: top center;
+  transform: scaleY(0);
+}
+@keyframes game-enter {
+  from { opacity: 0; transform: translateY(22px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.game-enter {
+  animation: game-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chip-in {
+  animation: chip-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.project-row .stack-chip {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+.project-row:hover .stack-chip,
+.project-row:focus-within .stack-chip {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+}
+.project-row .row-index {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+.project-row:hover .row-index,
+.project-row:focus-within .row-index {
+  transform: translateX(4px) scale(1.08);
+}
+.text-link::after {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 }

@@ -235,13 +235,19 @@ export default function About() {
               Product, interface, education, and operations experience in one working history.
             </p>
           </div>
-          <ol className="lg:col-span-8">
+          <ol className="relative lg:col-span-8">
+            {/* Chronology line: draws downward with scroll (scrubbed in
+                page.tsx), so reading the timeline feels like time
+                passing. Static full line under reduced motion via CSS
+                fallback below. */}
+            <span aria-hidden className="absolute bottom-0 left-0 top-0 w-px bg-line" />
+            <span aria-hidden data-timeline-line className="timeline-line absolute bottom-0 left-0 top-0 w-[2px] bg-accent" />
             {timeline.map((point, index) => (
               <li
                 key={`${point.role}-${point.dates}`}
                 data-reveal="row"
                 data-delay={Math.min(index * 0.05, 0.3)}
-                className="grid gap-2 border-t border-line py-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
+                className="relative grid gap-2 border-t border-line py-5 pl-5 sm:grid-cols-[11rem_1fr] sm:gap-6"
               >
                 <p className="text-sm font-extrabold text-accent-strong">{point.dates}</p>
                 <div>

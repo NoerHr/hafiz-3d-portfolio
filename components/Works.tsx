@@ -131,20 +131,21 @@ export default function Works() {
               data-delay={Math.min(index * 0.04, 0.16)}
               className="project-row group grid gap-4 border-b border-line px-2 py-7 sm:px-4 lg:grid-cols-12 lg:items-center"
             >
-              <p className="font-display text-3xl font-bold text-accent-strong lg:col-span-1">
+              <p className="row-index font-display text-4xl font-bold text-accent-strong lg:col-span-1">
                 {String(index + 2).padStart(2, "0")}
               </p>
               <div className="lg:col-span-4">
-                <h4 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-2">
+                <h4 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] transition-[transform,color] duration-300 group-hover:translate-x-2 group-hover:text-accent-strong">
                   {project.title}
                 </h4>
                 <p className="mt-2 leading-relaxed text-muted">{project.tagline}</p>
               </div>
               <div className="flex flex-wrap gap-2 lg:col-span-4">
-                {project.stack.map((item) => (
+                {project.stack.map((item, chipIndex) => (
                   <span
                     key={item}
-                    className="rounded-sm border border-line px-2 py-1 text-xs font-bold text-ink/75"
+                    style={{ transitionDelay: `${chipIndex * 35}ms` }}
+                    className="stack-chip rounded-sm border border-line px-2 py-1 text-xs font-bold text-ink/75"
                   >
                     {item}
                   </span>

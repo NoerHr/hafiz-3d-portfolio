@@ -69,6 +69,14 @@ export default function Home() {
         });
       });
 
+      /* Timeline chronology line draws with scroll. */
+      gsap.utils.toArray<HTMLElement>("[data-timeline-line]").forEach((el) => {
+        gsap.fromTo(el, { scaleY: 0 }, {
+          scaleY: 1, ease: "none",
+          scrollTrigger: { trigger: el.parentElement, start: "top 75%", end: "bottom 55%", scrub: 0.5 },
+        });
+      });
+
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
         const amount = Number(el.dataset.parallax ?? 24);
         gsap.fromTo(

@@ -17,6 +17,7 @@ export type GalleryShared = {
 
 export type GalleryApi = {
   step: (dir: 1 | -1) => void;
+  goTo: (index: number) => void;
 };
 
 const SPACING = 0.44;
@@ -146,15 +147,19 @@ function GalleryScene({
   apiRef,
   onSelect,
   onHover,
+  onActive,
   active,
 }: {
   shared: React.MutableRefObject<GalleryShared>;
   apiRef: React.MutableRefObject<GalleryApi | null>;
   onSelect: (project: Project) => void;
   onHover: (index: number) => void;
+  onActive: (index: number) => void;
   active: boolean;
 }) {
   const groupRefs = useRef<(THREE.Group | null)[]>([]);
+  const matRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const activeRef = useRef(-1);
   const current = useRef(0);
   const reducedMotion = useRef(
     typeof window !== "undefined" &&
@@ -179,6 +184,15 @@ function GalleryScene({
         shared.current.velocity = 0;
         shared.current.lastInteract = performance.now();
       },
+      goTo: (index) => {
+        /* Nearest equivalent angle, so jumping wraps the short way. */
+        const base = -(index - (projects.length - 1) / 2) * SPACING;
+        const turn = Math.PI * 2;
+        const k = Math.round((shared.current.target - base) / turn);
+        shared.current.target = base + k * turn;
+        shared.current.velocity = 0;
+        shared.current.lastInteract = performance.now();
+      },
     };
     return () => {
       apiRef.current = null;
@@ -194,6 +208,12 @@ function GalleryScene({
       value.target += value.velocity * dtc;
       value.velocity *= Math.exp(-2.4 * dtc);
       if (Math.abs(value.velocity) < 0.002) value.velocity = 0;
+      /* Snap: once inertia fades, settle onto the nearest card so a
+         project always ends centered, never stranded between two. */
+      if (Math.abs(value.velocity) < 0.45) {
+        const snapped = Math.round(value.target / SPACING) * SPACING;
+        value.target += (snapped - value.target) * (1 - Math.exp(-7 * dtc));
+      }
     }
 
     const follow = 1 - Math.exp(-9 * dtc);
@@ -207,18 +227,33 @@ function GalleryScene({
       const angle = wrapAngle(
         (i - (projects.length - 1) / 2) * SPACING + current.current,
       );
-      group.position.set(RADIUS * Math.sin(angle), 0.1, -RADIUS * Math.cos(angle));
+      const centered = Math.abs(angle) < SPACING / 2;
+      const lift = centered ? 0.16 : 0;
+      group.position.y += (0.1 + lift - group.position.y) * (1 - Math.exp(-8 * dtc));
+      group.position.x = RADIUS * Math.sin(angle);
+      group.position.z = -RADIUS * Math.cos(angle);
       const hovered = value.hovered === i;
+      const mat = matRefs.current[i];
+      if (mat) {
+        const dim = 1 - Math.min(0.42, Math.abs(angle) * 0.34);
+        mat.opacity += ((hovered ? 1 : dim) - mat.opacity) * (1 - Math.exp(-8 * dtc));
+      }
       const targetRotY =
         -angle + (hovered && !reducedMotion.current ? state.pointer.x * 0.12 : 0);
       const targetRotX =
         hovered && !reducedMotion.current ? -state.pointer.y * 0.08 : 0;
-      const targetScale = baseScale * (hovered ? 1.045 : 1);
+      const targetScale = baseScale * (hovered ? 1.06 : centered ? 1.035 : 0.985);
       const ease = 1 - Math.exp(-10 * dtc);
       group.rotation.y += (targetRotY - group.rotation.y) * ease;
       group.rotation.x += (targetRotX - group.rotation.x) * ease;
       const nextScale = group.scale.x + (targetScale - group.scale.x) * ease;
       group.scale.setScalar(nextScale);
+    }
+    const mid = (projects.length - 1) / 2;
+    const idx = ((Math.round(mid - current.current / SPACING) % projects.length) + projects.length) % projects.length;
+    if (idx !== activeRef.current) {
+      activeRef.current = idx;
+      onActive(idx);
     }
   });
 
@@ -274,7 +309,11 @@ function GalleryScene({
               }}
             >
               <planeGeometry args={[CARD_W, CARD_H]} />
-              <meshBasicMaterial map={textures[index]} />
+              <meshBasicMaterial
+                ref={(el) => { matRefs.current[index] = el; }}
+                map={textures[index]}
+                transparent
+              />
             </mesh>
           </group>
         );
@@ -288,12 +327,14 @@ export default function Gallery3D({
   apiRef,
   onSelect,
   onHover,
+  onActive,
   active,
 }: {
   shared: React.MutableRefObject<GalleryShared>;
   apiRef: React.MutableRefObject<GalleryApi | null>;
   onSelect: (project: Project) => void;
   onHover: (index: number) => void;
+  onActive: (index: number) => void;
   active: boolean;
 }) {
   return (
@@ -309,6 +350,7 @@ export default function Gallery3D({
         apiRef={apiRef}
         onSelect={onSelect}
         onHover={onHover}
+        onActive={onActive}
         active={active}
       />
     </Canvas>

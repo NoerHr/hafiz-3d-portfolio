@@ -201,6 +201,10 @@ type KartState = {
   gateInside: boolean;
   gateTriggered: boolean;
   lastThud: number;
+  steerSmooth: number;
+  throttleSmooth: number;
+  camHeading: number;
+  collectedAt: number[];
 };
 
 function freshKart(): KartState {
@@ -223,6 +227,10 @@ function freshKart(): KartState {
     gateInside: false,
     gateTriggered: false,
     lastThud: -1,
+    steerSmooth: 0,
+    throttleSmooth: 0,
+    camHeading: START_HEADING,
+    collectedAt: CHECKPOINTS.map(() => -1),
   };
 }
 
@@ -257,6 +265,8 @@ function GameWorld({
   const wheelRefs = useRef<(THREE.Group | null)[]>([]);
   const shadowRef = useRef<THREE.Mesh>(null);
   const checkpointRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const ringRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const flameRef = useRef<THREE.Mesh>(null);
   const standRefs = useRef<(THREE.Group | null)[]>([]);
   const reducedMotion = useRef(
     typeof window !== "undefined" &&
@@ -328,8 +338,15 @@ function GameWorld({
     inp.boost = false;
     const boosting = t < k.boostUntil;
 
-    const throttle = clamp(inp.throttle, -1, 1);
-    const steer = clamp(inp.steer, -1, 1);
+    /* Smoothed inputs: keyboard is binary, so steer/throttle ease
+       toward the target. Turns feel analog instead of twitchy, and
+       releasing the key unwinds the wheel instead of snapping. */
+    const steerTarget = clamp(inp.steer, -1, 1);
+    const throttleTarget = clamp(inp.throttle, -1, 1);
+    k.steerSmooth += (steerTarget - k.steerSmooth) * (1 - Math.exp(-11 * dtc));
+    k.throttleSmooth += (throttleTarget - k.throttleSmooth) * (1 - Math.exp(-7 * dtc));
+    const throttle = k.throttleSmooth;
+    const steer = k.steerSmooth;
 
     if (!k.started && throttle !== 0) {
       k.started = true;
@@ -351,8 +368,13 @@ function GameWorld({
     vf = clamp(vf, -MAX_REVERSE, maxF);
 
     const spd = Math.abs(vf);
-    let turn = steer * TURN_RATE * clamp(spd / 8, 0, 1) * dtc;
-    if (vf < -0.5) turn = -turn; // reversing flips steering
+    /* LEFT/RIGHT FIX: forward = (sin h, cos h). At start h=PI the kart
+       faces -z with the camera behind it looking -z, so screen-right
+       is +x. Increasing h rotates forward toward -x (screen LEFT),
+       so steering right (+1) must DECREASE heading. The old sign had
+       A/D, arrows and joystick all mirrored. */
+    let turn = -steer * TURN_RATE * clamp(spd / 7, 0, 1) * dtc;
+    if (vf < -0.5) turn = -turn; // reversing flips steering, like a car
     if (spd > 12) turn *= 1 - Math.min(0.35, ((spd - 12) / 14) * 0.35);
     k.heading += turn;
 
@@ -439,6 +461,7 @@ function GameWorld({
       const w = CHECKPOINTS[i];
       if (Math.hypot(k.x - w.x, k.z - w.z) < CHECKPOINT_TRIGGER) {
         k.collected[i] = true;
+        k.collectedAt[i] = t;
         k.checkpoints += 1;
         blip();
         onCheckpoint(i, k.checkpoints);
@@ -468,6 +491,28 @@ function GameWorld({
 
     // --- HUD ---------------------------------------------------------------
     const elapsed = k.started ? t - k.startTime : 0;
+    /* Compass bearing to the nearest uncollected checkpoint, or to
+       the gate once all are collected. Screen-relative: 0 = ahead,
+       positive = target is to the player's right. */
+    let bearing = 0;
+    let bearingToGate = k.checkpoints >= CHECKPOINTS.length;
+    {
+      let tx = GATE_POS.x;
+      let tz = GATE_POS.z;
+      if (!bearingToGate) {
+        let bestD = Infinity;
+        for (let i = 0; i < CHECKPOINTS.length; i++) {
+          if (k.collected[i]) continue;
+          const d = Math.hypot(CHECKPOINTS[i].x - k.x, CHECKPOINTS[i].z - k.z);
+          if (d < bestD) { bestD = d; tx = CHECKPOINTS[i].x; tz = CHECKPOINTS[i].z; }
+        }
+      }
+      const desired = Math.atan2(tx - k.x, tz - k.z);
+      let rel = desired - k.heading;
+      while (rel > Math.PI) rel -= Math.PI * 2;
+      while (rel < -Math.PI) rel += Math.PI * 2;
+      bearing = -rel; // heading grows toward screen-left, flip for display
+    }
     hud.current = {
       speedKmh: Math.round(Math.hypot(k.vx, k.vz) * 3.6),
       checkpoints: k.checkpoints,
@@ -476,6 +521,8 @@ function GameWorld({
       boosting,
       boostReady: t >= k.cooldownUntil,
       started: k.started,
+      bearing,
+      bearingToGate,
     };
     setEngineSpeed(Math.min(1, Math.hypot(k.vx, k.vz) / MAX_SPEED));
 
@@ -484,12 +531,30 @@ function GameWorld({
     if (g) {
       g.position.set(k.x, k.y, k.z);
       g.rotation.y = k.heading;
-      // Lean into turns, tiny suspension bounce
-      const targetTilt = -steer * clamp(spd / 14, 0, 1) * 0.08;
+      // Body roll outward in turns + pitch under gas/brake, so speed
+      // changes are visible on the kart itself.
+      const targetTilt = steer * clamp(spd / 14, 0, 1) * 0.09;
       g.rotation.z += (targetTilt - g.rotation.z) * (1 - Math.exp(-8 * dtc));
+      const targetPitch = -throttle * clamp(spd / 14, 0, 1) * 0.045;
+      g.rotation.x += (targetPitch - g.rotation.x) * (1 - Math.exp(-6 * dtc));
     }
-    for (const w of wheelRefs.current) {
-      if (w) w.rotation.x += (vf * dtc) / 0.34;
+    wheelRefs.current.forEach((w, wi) => {
+      if (!w) return;
+      w.rotation.x += (vf * dtc) / 0.34;
+      /* Front wheels visibly steer (indices 0,1 are front, +z local).
+         Local +y rotation turns the wheel toward screen-right when
+         steering right, matching the fixed heading sign. */
+      if (wi < 2) {
+        const targetYaw = -steer * 0.45;
+        w.rotation.y += (targetYaw - w.rotation.y) * (1 - Math.exp(-12 * dtc));
+      }
+    });
+    const flame = flameRef.current;
+    if (flame) {
+      const target = boosting ? 1 : 0;
+      const ns = flame.scale.x + (target - flame.scale.x) * (1 - Math.exp(-10 * dtc));
+      flame.scale.set(ns, ns, Math.max(0.001, ns));
+      flame.visible = ns > 0.03;
     }
     const sh = shadowRef.current;
     if (sh) {
@@ -502,13 +567,25 @@ function GameWorld({
     for (let i = 0; i < CHECKPOINTS.length; i++) {
       const mesh = checkpointRefs.current[i];
       if (!mesh) continue;
+      const ring = ringRefs.current[i];
       if (k.collected[i]) {
-        // Quick shrink-out on pickup.
-        const ns = Math.max(0, mesh.scale.x - dtc * 6);
-        mesh.scale.setScalar(ns);
-        mesh.visible = ns > 0;
+        /* Pickup pop: overshoot to 1.6 in 90ms, then shrink out,
+           while a ground ring bursts outward and fades. One-shot,
+           driven by collectedAt, no loop. */
+        const age = t - k.collectedAt[i];
+        const pop = age < 0.09 ? 1 + (age / 0.09) * 0.6 : Math.max(0, 1.6 - (age - 0.09) * 7);
+        mesh.scale.setScalar(pop);
+        mesh.visible = pop > 0;
+        mesh.rotation.y += dtc * 9;
+        if (ring) {
+          const rp = Math.min(1, age / 0.55);
+          ring.visible = rp < 1;
+          ring.scale.setScalar(0.4 + rp * 2.6);
+          (ring.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - rp);
+        }
         continue;
       }
+      if (ring) ring.visible = false;
       if (!reducedMotion.current) {
         mesh.rotation.y += dtc * 0.5;
         mesh.position.y = 1.1 + Math.sin(t * 1.5 + i * 1.3) * 0.15;
@@ -524,15 +601,25 @@ function GameWorld({
     }
 
     // --- chase camera ---------------------------------------------------------
-    const cam = state.camera;
-    const desired = new THREE.Vector3(
-      k.x - fx * 8.5,
-      4.2,
-      k.z - fz * 8.5,
-    );
-    const ck = 1 - Math.exp(-3.5 * dtc);
-    cam.position.lerp(desired, ck);
-    cam.lookAt(k.x + fx * 4, 1, k.z + fz * 4);
+    /* Camera heading springs behind the kart heading (angle-aware),
+       so turns swing the view smoothly instead of rigidly. Boost
+       widens FOV a touch for speed feel; both settle back. */
+    let dh = k.heading - k.camHeading;
+    while (dh > Math.PI) dh -= Math.PI * 2;
+    while (dh < -Math.PI) dh += Math.PI * 2;
+    k.camHeading += dh * (1 - Math.exp(-3.2 * dtc));
+    const cfx = Math.sin(k.camHeading);
+    const cfz = Math.cos(k.camHeading);
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const back = 8.5 + Math.min(1.2, spd * 0.05);
+    const desired = new THREE.Vector3(k.x - cfx * back, 4.2, k.z - cfz * back);
+    cam.position.lerp(desired, 1 - Math.exp(-5 * dtc));
+    cam.lookAt(k.x + fx * 4.5, 1, k.z + fz * 4.5);
+    const targetFov = boosting ? 61 : 55;
+    if (Math.abs(cam.fov - targetFov) > 0.05) {
+      cam.fov += (targetFov - cam.fov) * (1 - Math.exp(-4 * dtc));
+      cam.updateProjectionMatrix();
+    }
   });
 
   return (
@@ -578,6 +665,12 @@ function GameWorld({
           <boxGeometry args={[1.1, 0.3, 0.25]} />
           <meshStandardMaterial color={PAPER} roughness={0.6} metalness={0.05} />
         </mesh>
+        {/* Boost flame: cone behind the kart, scales in only while
+            boosting so the speed state is readable at a glance. */}
+        <mesh ref={flameRef} position={[0, 0.5, -1.45]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.001, 0.001, 0.001]} visible={false}>
+          <coneGeometry args={[0.34, 1.15, 12]} />
+          <meshBasicMaterial color="#f0a37f" transparent opacity={0.9} />
+        </mesh>
         {/* Cockpit */}
         <mesh position={[0, 0.95, -0.25]}>
           <boxGeometry args={[0.8, 0.45, 0.9]} />
@@ -604,6 +697,19 @@ function GameWorld({
           </group>
         ))}
       </group>
+
+      {/* Stand ground rings: readable targets from the chase camera. */}
+      {STANDS.map((s) => (
+        <mesh key={`ring-${s.projectId}`} rotation={[-Math.PI / 2, 0, 0]} position={[s.x, 0.03, s.z]}>
+          <ringGeometry args={[1.7, 1.9, 40]} />
+          <meshBasicMaterial color={PINE} transparent opacity={0.5} />
+        </mesh>
+      ))}
+      {/* Plaza center mark: orientation anchor while driving. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <ringGeometry args={[2.6, 2.85, 48]} />
+        <meshBasicMaterial color={PINE} transparent opacity={0.35} />
+      </mesh>
 
       {/* Project stands — one plane each, canvas texture incl. post */}
       {STANDS.map((s, i) => (
@@ -636,18 +742,35 @@ function GameWorld({
         </group>
       ))}
 
-      {/* Collectible checkpoints */}
+      {/* Collectible checkpoints + pickup ring burst + ground marker
+          so each token is findable from across the plaza. */}
       {CHECKPOINTS.map((w, i) => (
-        <mesh
-          key={i}
-          ref={(el) => {
-            checkpointRefs.current[i] = el;
-          }}
-          position={[w.x, 1.1, w.z]}
-        >
-          <octahedronGeometry args={[0.72, 0]} />
-          <meshBasicMaterial color={ACCENT} />
-        </mesh>
+        <group key={i}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[w.x, 0.03, w.z]}>
+            <ringGeometry args={[0.95, 1.15, 32]} />
+            <meshBasicMaterial color={ACCENT} transparent opacity={0.55} />
+          </mesh>
+          <mesh
+            ref={(el) => {
+              ringRefs.current[i] = el;
+            }}
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[w.x, 0.05, w.z]}
+            visible={false}
+          >
+            <ringGeometry args={[0.9, 1.05, 32]} />
+            <meshBasicMaterial color={ACCENT} transparent opacity={0} />
+          </mesh>
+          <mesh
+            ref={(el) => {
+              checkpointRefs.current[i] = el;
+            }}
+            position={[w.x, 1.1, w.z]}
+          >
+            <octahedronGeometry args={[0.72, 0]} />
+            <meshBasicMaterial color={ACCENT} />
+          </mesh>
+        </group>
       ))}
 
       {/* Contact gate — north end */}
