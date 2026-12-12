@@ -25,7 +25,7 @@ On this VM, use `TMPDIR=/dev/shm` for install and build work.
 - **About:** grouped capability index for Build, Data and quality, and Product and operations. Selecting a capability shows linked project evidence with a smooth 0.35s content transition. The experience ledger and evidence strip preserve the verified career facts. Long body copy is Inter regular; Space Grotesk is reserved for headings and key numbers.
 - **Works:** featured WRM Board case with a stronger pointer tilt (4.6/3.6 degrees, up from 3.4/2.6) and sheen (640px radius, 0.14 opacity), interactive curved Three.js project gallery, and a complete project index. Every project opens the same five-part case-study modal. Under reduced motion or without WebGL, the gallery is replaced by a calm static card index of the same seven projects, each opening the same modal. Flow labels (Draft, Approved, ACC FD, Order, Done) use 12px grotesk, no wrapping, so each label stays on one line inside its chip.
 - **Playground:** Project Plaza driving exercise with five project stands, five checkpoint tokens, a contact gate, timer, best time, boost, hop, respawn, mute, keyboard controls, and mobile joystick. It loads only after the visitor chooses to play.
-- **Chat:** the public message board is honestly marked as in preparation. Email and GitHub actions work now.
+- **Chat:** live public message board on Supabase (project `hafiz-portfolio`, ref `ydubqfzkyxkozqtpvuvn`). Anyone can read; GitHub OAuth sign-in is required to write. The last 50 messages from the last 30 days are shown, new messages arrive over Realtime, bodies are capped at 500 characters, and the client enforces one message every 5 seconds. Table `public.messages` uses row level security: public SELECT, INSERT only as the signed-in user. Email and GitHub contact actions remain beside the chat box.
 - **Footer:** direct email, GitHub, and LinkedIn contact ledger.
 
 ## Content rules
@@ -34,7 +34,7 @@ On this VM, use `TMPDIR=/dev/shm` for install and build work.
 - Missing facts are marked "Details to be added. Hafiz to confirm." They are never invented.
 - English and Indonesian interface copy lives in `content/i18n.ts`.
 - The CV is `public/hafiz-nur-rizki-cv.docx`.
-- No secrets or API keys belong in this repo.
+- No secrets belong in this repo. The Supabase publishable key in `lib/supabase.ts` is a public client key guarded by row level security; the service role key must never be added.
 
 ## Pending
 
