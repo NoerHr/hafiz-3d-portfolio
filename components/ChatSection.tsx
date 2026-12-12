@@ -100,6 +100,7 @@ export default function ChatSection() {
   const nearBottomRef = useRef(true);
   const lastSentRef = useRef(0);
   const loadedOnceRef = useRef(false);
+  const returnedFromLoginRef = useRef(false);
 
   const scrollToBottom = useCallback((smooth: boolean) => {
     const el = listRef.current;
@@ -181,6 +182,22 @@ export default function ChatSection() {
     };
   }, [loadMessages, scrollToBottom]);
 
+  // Returning from GitHub login lands on /?chat=1 with the token fragment.
+  // Once the session is read, scroll to the chat and clean the URL back to
+  // /#chat without a reload. supabase-js strips the token fragment itself.
+  useEffect(() => {
+    if (!session || returnedFromLoginRef.current) return;
+    if (!new URLSearchParams(window.location.search).has("chat")) return;
+    returnedFromLoginRef.current = true;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    document
+      .getElementById("chat")
+      ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    window.history.replaceState(null, "", "/#chat");
+  }, [session]);
+
   useEffect(() => {
     if (waitSeconds <= 0) return;
     const timer = window.setTimeout(
@@ -194,7 +211,10 @@ export default function ChatSection() {
     setSendError(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "github",
-      options: { redirectTo: `${window.location.origin}/#chat` },
+      // Query, not hash: Supabase appends the session token as a URL
+      // fragment, so a "#chat" redirect would produce "#chat#access_token"
+      // and supabase-js would never recognize the session.
+      options: { redirectTo: `${window.location.origin}/?chat=1` },
     });
     if (error) setSendError(t.chatSendError);
   }, [t.chatSendError]);
