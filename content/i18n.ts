@@ -84,6 +84,14 @@ const en = {
   playgroundControls: "Controls",
   playgroundNote:
     "The game loads only after you choose to play, so it does not slow down the first page view.",
+  experimentsHeading: "Playable experiments",
+  experimentsIntro:
+    "Two small browser games built with plain canvas. They open in a new tab and run on their own.",
+  experimentPinballDesc:
+    "Frost versus ember pinball table: three pop bumpers, crossover ramps, I-C-E rollover lanes, and a chargeable plunger. Hold Space to launch, Z and / for the flippers.",
+  experimentEmberDesc:
+    "Two-player fighting game on one keyboard, best of three rounds. Kara is fast with a fireball, Bram is slow with heavy knockback.",
+  experimentPlay: "Play in new tab",
   gameCheckpointFound: "Checkpoint collected",
   gameAllCheckpoints: "All checkpoints collected",
   gameNewBest: "New best time",
@@ -226,6 +234,14 @@ const id: Dict = {
   playgroundControls: "Kontrol",
   playgroundNote:
     "Game baru dimuat setelah kamu memilih bermain, jadi tidak memperlambat tampilan pertama halaman.",
+  experimentsHeading: "Eksperimen yang bisa dimainkan",
+  experimentsIntro:
+    "Dua game browser kecil dari canvas murni. Keduanya terbuka di tab baru dan jalan sendiri.",
+  experimentPinballDesc:
+    "Meja pinball frost lawan ember: tiga pop bumper, ramp crossover, jalur rollover I-C-E, dan plunger yang bisa di-charge. Tahan Space untuk meluncurkan, Z dan / untuk flipper.",
+  experimentEmberDesc:
+    "Game fighting dua pemain dalam satu keyboard, best of three ronde. Kara cepat dengan fireball, Bram lambat dengan knockback berat.",
+  experimentPlay: "Main di tab baru",
   gameCheckpointFound: "Checkpoint terkumpul",
   gameAllCheckpoints: "Semua checkpoint terkumpul",
   gameNewBest: "Waktu terbaik baru",

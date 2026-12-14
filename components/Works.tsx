@@ -119,7 +119,7 @@ export default function Works() {
             {t.worksIndex}
           </h3>
           <p data-reveal="row" className="hidden text-sm font-bold text-muted sm:block">
-            02 to 07
+            02 to {String(projects.length).padStart(2, "0")}
           </p>
         </div>
 

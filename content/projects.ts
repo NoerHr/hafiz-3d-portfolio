@@ -204,4 +204,35 @@ export const projects: Project[] = [
       results: TBD,
     },
   },
+  {
+    id: "token-launch-radar",
+    title: "Token Launch Radar",
+    tagline:
+      "Data dashboard ranking 200 pre-token protocols by implied launch value, from a dated DefiLlama snapshot.",
+    stack: ["TypeScript", "Node.js", "JavaScript", "DefiLlama data"],
+    linkKind: "live",
+    linkLabel: "Live dashboard",
+    link: "https://noerhr.github.io/token-launch-radar/",
+    skills: [
+      "typescript",
+      "javascript",
+      "data-analysis",
+      "data-validation",
+      "frontend",
+      "git",
+      "github",
+    ],
+    caseStudy: {
+      context:
+        "A data product built for a make.fun bounty: rank crypto protocols that have no token yet by what a future token launch might be worth, using a sealed DefiLlama snapshot dated 14 November 2026. The board covers all 40 watchlist protocols plus 160 earlier ones, with 24 live-token protocols separated at market cap.",
+      problem:
+        "Pre-token protocols have no price to compare. Raw TVL alone does not say which ones carry the most launch value, and watchlists hide the long tail below the usual floors.",
+      process:
+        "I built one transparent model (radar-2) from the snapshot's own figures: a TVL tier multiple, seven-day TVL growth, maturity, and a chain-breadth bonus. A Node.js TypeScript generator with no dependencies turns the snapshot into a static offline dashboard with search, filters, a per-protocol model breakdown, and a sandbox that re-ranks the board. Every row also carries a seven-step farm plan derived from its category, chain, TVL, and age.",
+      evidence:
+        "Live dashboard on GitHub Pages with the full 200-row board from the 14 November 2026 snapshot, sortable and filterable. In that snapshot Steakhouse Financial ranks first at an implied $545.8M. The data is a dated snapshot, not a live feed.",
+      results:
+        "A complete data pipeline from sealed snapshot to ranked, explainable board, where every number on screen can be traced back to the model instead of a black box.",
+    },
+  },
 ];

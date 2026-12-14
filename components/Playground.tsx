@@ -28,6 +28,21 @@ const CONTROLS: [string, string][] = [
   ["Touch", "Joystick + Boost button"],
 ];
 
+const EXPERIMENTS = [
+  {
+    title: "Frost Ember Pinball",
+    descKey: "experimentPinballDesc",
+    href: "https://noerhr.github.io/frost-ember-pinball/",
+    meta: "Canvas 2D · WebAudio",
+  },
+  {
+    title: "Ember Clash",
+    descKey: "experimentEmberDesc",
+    href: "https://noerhr.github.io/ember-clash/",
+    meta: "Canvas 2D · 2 players, 1 keyboard",
+  },
+] as const;
+
 export default function Playground() {
   const { t } = useLang();
   const [playing, setPlaying] = useState(false);
@@ -112,6 +127,51 @@ export default function Playground() {
             </div>
           </div>
         )}
+
+        <div className="mt-20 border-t border-paper/25 pt-12">
+          <h3
+            data-reveal="wipe"
+            className="font-display text-4xl font-bold tracking-[-0.03em]"
+          >
+            {t.experimentsHeading}
+          </h3>
+          <p data-reveal="row" className="mt-4 max-w-2xl text-lg leading-relaxed text-paper/82">
+            {t.experimentsIntro}
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {EXPERIMENTS.map((experiment, index) => (
+              <article
+                key={experiment.title}
+                data-reveal="row"
+                data-delay={index * 0.06}
+                className="group flex flex-col border border-paper/25 bg-pine-deep/55 p-6 transition-colors duration-300 hover:border-paper/50 sm:p-8"
+              >
+                <p className="eyebrow text-[#f0a37f]">{experiment.meta}</p>
+                <h4 className="mt-4 font-display text-3xl font-bold leading-tight tracking-[-0.02em]">
+                  {experiment.title}
+                </h4>
+                <p className="mt-3 leading-relaxed text-paper/82">
+                  {t[experiment.descKey]}
+                </p>
+                <a
+                  href={experiment.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${t.experimentPlay}: ${experiment.title}`}
+                  className="btn-accent mt-8 inline-flex min-h-12 items-center self-start px-6"
+                >
+                  {t.experimentPlay}
+                  <span
+                    aria-hidden
+                    className="ml-2 transition-transform duration-300 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -113,7 +113,7 @@ function SkillIndex() {
 }
 
 const STATS = [
-  { value: 7, suffix: "", key: "statsProjects" },
+  { value: projects.length, suffix: "", key: "statsProjects" },
   { value: 100, suffix: "+", key: "statsSessions" },
   { value: 5, suffix: "+", key: "statsSops" },
   { value: 2, suffix: "", key: "statsProducts" },
