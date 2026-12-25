@@ -40,7 +40,7 @@ export default function Nav() {
   const { lang, t, setLang } = useLang();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [, setScrolled] = useState(false);
   const [active, setActive] = useState("top");
   const [soundOn, setSoundOnState] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -54,7 +54,7 @@ export default function Nav() {
       if (!wrap) return;
       const el = wrap.querySelector<HTMLElement>(`[data-nav-id="${active}"]`);
       if (!el) { setIndicator((v) => ({ ...v, on: false })); return; }
-      setIndicator({ x: el.offsetLeft + 12, w: el.offsetWidth - 24, on: true });
+      setIndicator({ x: el.offsetLeft, w: el.offsetWidth, on: true });
     };
     measure();
     window.addEventListener("resize", measure);
@@ -115,40 +115,49 @@ export default function Nav() {
     scrollToSection(id);
   };
 
-  const onCover = false;
-  const iconBtn = `flex min-h-11 min-w-11 items-center justify-center transition-all hover:text-accent-strong active:scale-90 ${
-    onCover ? "text-paper/85" : "text-ink/75"
-  }`;
+  const iconBtn =
+    "flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink/75 transition-all hover:text-accent-strong active:scale-90";
+  /* Floating pill (25 Dec 2026, pola referensi @kaveen.xz): logo kiri,
+     pill navigasi tengah, toggle kanan. Pill memberi elevasi dan fokus
+     tanpa bar penuh; blur hanya di pill ini (satu elemen). */
+  const pill =
+    "border border-line bg-canvas/85 shadow-[0_12px_32px_rgb(12_42_33/0.14)] backdrop-blur-md";
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
-        scrolled || open
-          ? "border-b border-line bg-canvas/95 text-ink shadow-[0_10px_30px_rgb(23_32_29/0.08)] backdrop-blur"
-          : "border-b border-transparent bg-transparent text-ink"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 text-ink">
+      <div
+        aria-hidden
+        className="scroll-progress"
+        style={{ transform: `scaleX(${progress})` }}
+      />
       <nav
-        className="section-shell flex h-16 items-center justify-between gap-4"
+        className="section-shell mt-3 flex items-center justify-between gap-3 lg:mt-4"
         aria-label="Main"
       >
-        <div
-          aria-hidden
-          className="scroll-progress"
-          style={{ transform: `scaleX(${progress})` }}
-        />
         <button
           type="button"
           onClick={() => go("top")}
-          className="flex min-h-11 min-w-11 items-center gap-3 text-left"
+          className={`flex min-h-12 items-center rounded-full px-4 text-left lg:min-h-11 lg:bg-transparent lg:px-1 lg:shadow-none lg:backdrop-blur-0 lg:border-0 ${pill}`}
           aria-label="Hafiz Nur Rizki, back to top"
         >
-          <span className="font-display text-xl font-bold tracking-[-0.02em]">
+          <span className="font-display text-lg font-bold tracking-[-0.02em] lg:text-xl">
             Hafiz Nur Rizki
           </span>
         </button>
 
-        <div ref={linksRef} className="relative hidden items-center gap-1 lg:flex">
+        <div
+          ref={linksRef}
+          className={`relative hidden items-center gap-1 rounded-full p-1 lg:flex ${pill}`}
+        >
+          <span
+            aria-hidden
+            className="nav-indicator pointer-events-none absolute left-0 top-1 h-11 rounded-full bg-pine"
+            style={{
+              width: indicator.w,
+              opacity: indicator.on ? 1 : 0,
+              transform: `translateX(${indicator.x}px)`,
+            }}
+          />
           {LINKS.map((link) => (
             <button
               key={link.id}
@@ -156,31 +165,16 @@ export default function Nav() {
               onClick={() => go(link.id)}
               data-nav-id={link.id}
               aria-current={active === link.id ? "true" : undefined}
-              className={`relative min-h-11 px-3 font-grotesk text-sm font-bold transition-colors ${
-                onCover
-                  ? active === link.id
-                    ? "text-paper"
-                    : "text-paper/65 hover:text-paper"
-                  : active === link.id
-                    ? "text-ink"
-                    : "text-muted hover:text-ink"
+              className={`relative z-10 min-h-11 min-w-11 shrink-0 rounded-full px-4 font-grotesk text-sm font-bold transition-colors ${
+                active === link.id ? "text-paper" : "text-muted hover:text-ink"
               }`}
             >
               {t[link.key]}
             </button>
           ))}
-          <span
-            aria-hidden
-            className="nav-indicator pointer-events-none absolute bottom-1 left-0 h-0.5 bg-accent"
-            style={{
-              width: indicator.w,
-              opacity: indicator.on ? 1 : 0,
-              transform: `translateX(${indicator.x}px)`,
-            }}
-          />
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className={`flex items-center gap-0.5 rounded-full p-1 ${pill}`}>
           <button
             type="button"
             onClick={toggleSound}
@@ -229,9 +223,7 @@ export default function Nav() {
             type="button"
             onClick={() => setLang(lang === "en" ? "id" : "en")}
             aria-label={`${t.langLabel}: ${lang === "en" ? "English" : "Bahasa Indonesia"}`}
-            className={`flex min-h-11 min-w-11 items-center justify-center px-2 font-grotesk text-sm font-extrabold transition-colors hover:text-accent-strong active:scale-90 ${
-              onCover ? "text-paper/85" : "text-ink/75"
-            }`}
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 font-grotesk text-sm font-extrabold text-ink/75 transition-colors hover:text-accent-strong active:scale-90"
           >
             <span key={lang} className="icon-swap">
               {lang === "en" ? "EN" : "ID"}
@@ -254,12 +246,14 @@ export default function Nav() {
       </nav>
 
       <div
-        className={`grid overflow-hidden border-line bg-canvas transition-[grid-template-rows,border-color] duration-300 lg:hidden ${
-          open ? "grid-rows-[1fr] border-t" : "grid-rows-[0fr]"
+        className={`section-shell grid overflow-hidden transition-[grid-template-rows] duration-300 lg:hidden ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
         <div className="min-h-0">
-          <div className="section-shell py-3">
+          <div
+            className={`mt-2 rounded-3xl px-5 py-3 ${pill}`}
+          >
             {LINKS.map((link, index) => (
               <button
                 key={link.id}

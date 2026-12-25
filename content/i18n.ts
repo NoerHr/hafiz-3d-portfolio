@@ -148,6 +148,11 @@ const en = {
   footerNote:
     "Open to product, frontend, data, quality assurance, supply chain, and operations internships.",
   footerCredit: "Designed and built with Next.js, React Three Fiber, and GSAP.",
+  footerExplore: "Explore",
+  footerFindMe: "Find me",
+  footerLetsTalk: "Let's Talk",
+  footerBackToTop: "Back to top",
+  footerRole: "Hafiz Nur Rizki, product-minded frontend developer based in Bekasi, Indonesia.",
 } as const;
 
 const id: Dict = {
@@ -299,6 +304,11 @@ const id: Dict = {
   footerNote:
     "Terbuka untuk magang produk, frontend, data, quality assurance, supply chain, dan operasional.",
   footerCredit: "Dirancang dan dibangun dengan Next.js, React Three Fiber, dan GSAP.",
+  footerExplore: "Jelajahi",
+  footerFindMe: "Temukan saya",
+  footerLetsTalk: "Ngobrol Yuk",
+  footerBackToTop: "Kembali ke atas",
+  footerRole: "Hafiz Nur Rizki, frontend developer berorientasi produk, berbasis di Bekasi, Indonesia.",
 };
 
 export type Dict = { [K in keyof typeof en]: string };

@@ -221,7 +221,7 @@ export default function GalleryCanvas({
                 aria-label={`${project.title}`}
                 aria-current={index === activeIndex ? "true" : undefined}
                 onClick={() => apiRef.current?.goTo(index)}
-                className="flex min-h-11 min-w-11 items-center justify-center"
+                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center"
               >
                 <span
                   aria-hidden
